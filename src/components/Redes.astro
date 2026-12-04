@@ -1,0 +1,36 @@
+---
+import perfil from '../data/perfil.json';
+import Icone from './Icone.astro';
+
+interface Props {
+  tamanho?: 'md' | 'lg';
+}
+const { tamanho = 'md' } = Astro.props;
+const lado = tamanho === 'lg' ? 'size-14' : 'size-11';
+
+const redes = [
+  { nome: 'GitHub', href: perfil.links.github, icone: 'github' as const },
+  { nome: 'LinkedIn', href: perfil.links.linkedin, icone: 'linkedin' as const },
+  { nome: 'E-mail', href: `mailto:${perfil.email}`, icone: 'email' as const },
+];
+---
+
+<ul class="flex items-center gap-3">
+  {
+    redes.map((r) => (
+      <li>
+        <a
+          href={r.href}
+          aria-label={r.nome}
+          {...(r.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+          class:list={[
+            lado,
+            'flex items-center justify-center rounded-full bg-placeholder text-texto transition-transform hover:-translate-y-0.5 hover:bg-superficie',
+          ]}
+        >
+          <Icone nome={r.icone} tamanho={tamanho === 'lg' ? 22 : 18} />
+        </a>
+      </li>
+    ))
+  }
+</ul>

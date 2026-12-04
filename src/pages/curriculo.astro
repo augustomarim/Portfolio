@@ -1,0 +1,185 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Icone from '../components/Icone.astro';
+import perfil from '../data/perfil.json';
+import { experiencias, formacoes, cursosPublicados, projetosDestaque, existeNoPublic, periodo } from '../lib/dados';
+
+const exps = await experiencias();
+const forms = await formacoes();
+const cursos = await cursosPublicados();
+const projetos = await projetosDestaque();
+const temPdf = existeNoPublic(perfil.cv.pdf);
+const site = (Astro.site?.href ?? '').replace(/^https?:\/\//, '').replace(/\/$/, '');
+---
+
+<Layout titulo="Currículo" descricao={`Currículo de ${perfil.nome}.`}>
+  <div class="flex flex-wrap items-center justify-between gap-3 pt-8 print:hidden">
+    <a href="/" class="inline-flex items-center gap-1.5 font-mono text-[13px] text-suave hover:text-destaque">
+      <Icone nome="voltar" tamanho={16} /> início
+    </a>
+    <div class="flex gap-3">
+      <button
+        type="button"
+        data-imprimir
+        class="inline-flex items-center gap-2 rounded-lg border-[1.5px] border-destaque px-4 py-2.5 text-[14px] font-semibold hover:bg-destaque/10"
+      >
+        <Icone nome="imprimir" tamanho={16} /> Imprimir / salvar PDF
+      </button>
+      {
+        temPdf && (
+          <a href={perfil.cv.pdf} download class="inline-flex items-center gap-2 rounded-lg bg-destaque px-4 py-2.5 text-[14px] font-semibold text-white dark:text-tinta hover:bg-destaque-escuro">
+            <Icone nome="download" tamanho={16} /> Baixar PDF
+          </a>
+        )
+      }
+    </div>
+  </div>
+
+  <article class="cv mx-auto my-8 max-w-[820px] rounded-3xl border border-borda bg-superficie p-8 sm:p-12 print:my-0 print:max-w-none print:rounded-none print:border-0 print:p-0">
+    <header class="flex flex-col gap-2 border-b border-borda pb-6">
+      <h1 class="font-display text-[36px] font-bold leading-tight tracking-[-0.03em]">{perfil.nome}</h1>
+      <p class="text-[17px] text-corpo">{perfil.titulo}</p>
+      <p class="flex flex-wrap gap-x-4 gap-y-1 font-mono text-[12.5px] text-suave">
+        <span>{perfil.local}</span>
+        <a href={`mailto:${perfil.email}`}>{perfil.email}</a>
+        <a href={perfil.links.github}>{perfil.links.github.replace('https://', '')}</a>
+        <a href={perfil.links.linkedin}>{perfil.links.linkedin.replace('https://www.', '')}</a>
+        {site && <a href={Astro.site}>{site}</a>}
+      </p>
+    </header>
+
+    <section class="cv-secao">
+      <h2>Resumo</h2>
+      {perfil.sobre.map((p) => <p class="text-[15px] leading-[1.65] text-corpo-forte">{p}</p>)}
+    </section>
+
+    {
+      exps.length > 0 && (
+        <section class="cv-secao">
+          <h2>Experiência</h2>
+          <ul class="flex flex-col gap-4">
+            {exps.map((e) => (
+              <li>
+                <div class="flex flex-wrap items-baseline justify-between gap-x-4">
+                  <h3 class="font-semibold">{e.data.cargo}</h3>
+                  <span class="font-mono text-[12.5px] text-suave">{periodo(e.data.inicio, e.data.fim)}</span>
+                </div>
+                <p class="text-[14px] text-destaque">{e.data.empresa}</p>
+                <p class="mt-1 text-[14.5px] leading-[1.6] text-corpo-forte">{e.data.descricao}</p>
+                {e.data.tecnologias.length > 0 && (
+                  <p class="mt-1 font-mono text-[12px] text-suave">{e.data.tecnologias.join(' · ')}</p>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    <section class="cv-secao">
+      <h2>Formação</h2>
+      <ul class="flex flex-col gap-3">
+        {
+          forms.map((f) => (
+            <li>
+              <div class="flex flex-wrap items-baseline justify-between gap-x-4">
+                <h3 class="font-semibold">{f.data.curso}</h3>
+                <span class="font-mono text-[12.5px] text-suave">{periodo(f.data.inicio, f.data.fim, f.data.previsao)}</span>
+              </div>
+              <p class="text-[14px] text-corpo">{f.data.instituicao} · {f.data.tipo}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    {
+      projetos.length > 0 && (
+        <section class="cv-secao">
+          <h2>Projetos</h2>
+          <ul class="flex flex-col gap-3">
+            {projetos.map((p) => (
+              <li>
+                <h3 class="font-semibold">{p.data.titulo}</h3>
+                <p class="text-[14.5px] leading-[1.6] text-corpo-forte">{p.data.resumo}</p>
+                <p class="font-mono text-[12px] text-suave">{p.data.tecnologias.join(' · ')}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    <section class="cv-secao">
+      <h2>Competências</h2>
+      <dl class="flex flex-col gap-1.5 text-[14px]">
+        {
+          perfil.stack.map((g) => (
+            <div class="flex flex-col sm:flex-row sm:gap-3">
+              <dt class="shrink-0 font-semibold sm:w-[170px]">{g.grupo}</dt>
+              <dd class="text-corpo-forte">{g.itens.join(', ')}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+
+    <section class="cv-secao">
+      <h2>Idiomas</h2>
+      <p class="text-[14px] text-corpo-forte">{perfil.idiomas.map((i) => `${i.idioma} — ${i.nivel}`).join(' · ')}</p>
+    </section>
+
+    {
+      cursos.length > 0 && (
+        <section class="cv-secao">
+          <h2>Cursos & certificações</h2>
+          <ul class="flex flex-col gap-1 text-[14px]">
+            {cursos.map((c) => (
+              <li>
+                {c.data.ano && <><span class="font-mono text-[12.5px] text-suave">{c.data.ano}</span> · </>}<span class="font-medium">{c.data.nome}</span> — {c.data.instituicao}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+  </article>
+</Layout>
+
+<style>
+  .cv-secao {
+    padding-top: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .cv-secao h2 {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-destaque);
+  }
+  @media print {
+    @page {
+      size: A4;
+      margin: 14mm;
+    }
+    :global(header[data-cabecalho]),
+    :global(footer),
+    :global(body > a) {
+      display: none !important;
+    }
+    :global(body) {
+      background: white !important;
+    }
+    .cv-secao {
+      break-inside: avoid;
+    }
+  }
+</style>
+
+<script>
+  document.querySelector('[data-imprimir]')?.addEventListener('click', () => window.print());
+</script>

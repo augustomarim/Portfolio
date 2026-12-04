@@ -1,0 +1,21 @@
+[
+  {
+    "id": "ciencia-da-computacao",
+    "tipo": "Graduação",
+    "curso": "Bacharelado em Ciência da Computação",
+    "instituicao": "UVV — Universidade Vila Velha",
+    "inicio": "2024",
+    "fim": "2028",
+    "previsao": true,
+    "ordem": 1
+  },
+  {
+    "id": "ifes-agricultura",
+    "tipo": "Ensino técnico",
+    "curso": "Técnico em Agricultura",
+    "instituicao": "IFES — Instituto Federal do Espírito Santo",
+    "inicio": "2021",
+    "fim": "2023",
+    "ordem": 2
+  }
+]

@@ -1,0 +1,65 @@
+[
+  {
+    "id": "unity-game-development",
+    "nome": "Unity Game Development",
+    "instituicao": "Unity",
+    "ano": 2026,
+    "mes": 8,
+    "certificado": "https://www.credly.com/badges/cdda1501-398b-4703-914d-58dba2915d33"
+  },
+  {
+    "id": "rocketseat-fundamentos-python",
+    "nome": "Fundamentos de Python",
+    "instituicao": "Rocketseat",
+    "ano": 2026,
+    "mes": 7,
+    "certificado": "https://app.rocketseat.com.br/certificates/f1495f6f-5199-45e8-9b7f-6c22c99138af"
+  },
+  {
+    "id": "rocketseat-java",
+    "nome": "Java",
+    "instituicao": "Rocketseat",
+    "ano": 2026,
+    "mes": 4,
+    "certificado": "https://app.rocketseat.com.br/certificates/e1b96f21-cce3-450a-835f-6525de6de837"
+  },
+  {
+    "id": "redhat-rh124",
+    "nome": "Red Hat System Administration I (RH124)",
+    "instituicao": "Red Hat",
+    "ano": 2026,
+    "mes": 4,
+    "certificado": "https://www.credly.com/badges/4148059b-aa37-4cd9-bfe2-1110d9513a4a"
+  },
+  {
+    "id": "rocketseat-spring-boot",
+    "nome": "Fundamentos do Spring Boot",
+    "instituicao": "Rocketseat",
+    "ano": 2026,
+    "mes": 2,
+    "certificado": "https://app.rocketseat.com.br/certificates/c8381fee-13ab-4937-aa30-caf690476bc5"
+  },
+  {
+    "id": "rocketseat-fundamentos-java",
+    "nome": "Fundamentos de Java",
+    "instituicao": "Rocketseat",
+    "ano": 2026,
+    "mes": 1,
+    "certificado": "https://app.rocketseat.com.br/certificates/939c2105-19cb-4eca-803a-d82b0bb1998b"
+  },
+  {
+    "id": "rocketseat-git-github",
+    "nome": "O básico de Git e GitHub",
+    "instituicao": "Rocketseat",
+    "ano": 2025,
+    "mes": 5,
+    "certificado": "https://app.rocketseat.com.br/certificates/c0a6502f-4f6a-4f14-8ad6-a6bed9c42bcd"
+  },
+  {
+    "id": "efset-ingles-c2",
+    "nome": "EF SET English Certificate — 71/100 (C2 Proficient)",
+    "instituicao": "EF SET",
+    "ano": 2025,
+    "certificado": "https://cert.staging.efset.org/en/RwFpq6"
+  }
+]

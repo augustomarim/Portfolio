@@ -1,0 +1,145 @@
+@import "tailwindcss";
+
+/* Tokens do Figma (variáveis "Cores" e estilos de texto) */
+@theme {
+  --color-fundo: #fafaf9;
+  --color-superficie: #ffffff;
+  --color-placeholder: #e7e5e4;
+  --color-borda: #e7e5e4;
+  --color-texto: #0c0a09;
+  --color-suave: #78716c;
+  --color-destaque: #7c5cff;
+  --color-destaque-escuro: #6a48f5;
+  --color-escuro: #0c0a09;
+  --color-escuro-2: #1c1917;
+  --color-vivo: #b8f35d;
+  --color-sobre-escuro: #fafaf9;
+  --color-sobre-escuro-suave: #a8a29e;
+  /* Texto corrido (parágrafos) */
+  --color-corpo: #57534e;
+  --color-corpo-forte: #44403c;
+  /* Tinta fixa para texto sobre fundos claros (verde-limão, branco): não muda no modo escuro */
+  --color-tinta: #0c0a09;
+
+  --font-display: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+}
+
+/* Modo escuro: a classe "dark" no <html> troca as cores (só na tela; impressão é sempre clara) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@media screen {
+  :root.dark {
+    color-scheme: dark;
+    /* fundo quase preto + cards bem destacados */
+    --color-fundo: #0a0908;
+    --color-superficie: #1c1917;
+    --color-placeholder: #2f2a26;
+    --color-borda: #3a3430;
+    /* textos mais claros para leitura */
+    --color-texto: #fafaf9;
+    --color-suave: #bdb6b0;
+    --color-corpo: #e7e5e4;
+    --color-corpo-forte: #f5f5f4;
+    /* roxo mais luminoso para contrastar no escuro */
+    --color-destaque: #a08cff;
+    --color-destaque-escuro: #8f74ff;
+    /* tiles "escuros" ganham um tom violeta para se separar dos cards */
+    --color-escuro: #1d1636;
+    --color-escuro-2: #16131f;
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-destaque);
+    outline-offset: 3px;
+  }
+}
+
+@utility tile {
+  border-radius: 1.5rem;
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borda);
+  padding: 1.75rem;
+}
+
+@utility rotulo {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+@utility sem-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Texto longo dos cases (markdown) */
+.prosa h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.75rem;
+  letter-spacing: -0.02em;
+  margin: 2.5rem 0 0.75rem;
+}
+.prosa h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.25rem;
+  margin: 2rem 0 0.5rem;
+}
+.prosa p,
+.prosa li {
+  color: var(--color-corpo-forte);
+  line-height: 1.75;
+}
+.prosa p {
+  margin: 0.75rem 0;
+}
+.prosa ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+  margin: 0.75rem 0;
+}
+.prosa ol {
+  list-style: decimal;
+  padding-left: 1.25rem;
+  margin: 0.75rem 0;
+}
+.prosa a {
+  color: var(--color-destaque);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.prosa code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  background: var(--color-placeholder);
+  padding: 0.1rem 0.35rem;
+  border-radius: 0.35rem;
+}
+.prosa img {
+  border-radius: 1rem;
+  margin: 1.5rem 0;
+}

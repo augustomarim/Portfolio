@@ -1,0 +1,47 @@
+---
+import { tecnologias } from '../lib/tecnologias';
+
+interface Props {
+  class?: string;
+}
+const { class: classe } = Astro.props;
+
+// O texto da tag decide o ícone e a cor (veja src/lib/tecnologias.ts).
+const texto = (await Astro.slots.render('default')).trim();
+const nome = texto.replace(/&#x23;|&#35;/g, '#').replace(/&amp;/g, '&');
+const tec = tecnologias[nome];
+const cor = tec?.cor ?? null;
+---
+
+<span
+  class:list={[
+    'inline-flex h-[26px] items-center gap-1.5 rounded-full border px-2.5 align-top font-mono text-[13px] font-medium leading-none text-texto',
+    cor ? 'tag-cor' : 'border-transparent bg-placeholder',
+    classe,
+  ]}
+  style={cor ? `--tag: ${cor}` : undefined}
+>
+  {
+    tec?.path && (
+      <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" class="shrink-0" fill={cor ? 'var(--tag)' : 'currentColor'}>
+        <path d={tec.path} />
+      </svg>
+    )
+  }
+  <Fragment set:html={texto} />
+</span>
+
+<style>
+  .tag-cor {
+    background: color-mix(in srgb, var(--tag) 11%, var(--color-superficie));
+    border-color: color-mix(in srgb, var(--tag) 28%, transparent);
+  }
+  /* No escuro: fundo mais tingido e borda mais forte, e o ícone clareia um pouco */
+  :global(.dark) .tag-cor {
+    background: color-mix(in srgb, var(--tag) 22%, var(--color-superficie));
+    border-color: color-mix(in srgb, var(--tag) 55%, transparent);
+  }
+  :global(.dark) .tag-cor svg {
+    fill: color-mix(in srgb, var(--tag) 75%, white);
+  }
+</style>

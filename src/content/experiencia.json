@@ -1,0 +1,20 @@
+[
+  {
+    "id": "uvv-realidade-virtual",
+    "cargo": "Estágio · Desenvolvimento de Aplicações em Realidade Virtual",
+    "empresa": "UVV — Universidade Vila Velha",
+    "inicio": "2026",
+    "descricao": "Desenvolvimento de aplicações e experiências imersivas em realidade virtual.",
+    "tecnologias": ["Unity", "C#", "Realidade Virtual"],
+    "ordem": 1
+  },
+  {
+    "id": "syno-desenvolvedor",
+    "cargo": "Estágio · Desenvolvedor",
+    "empresa": "Syno Tecnologia",
+    "inicio": "2026",
+    "descricao": "Startup dedicada às soluções digitais da Lippaus. Atuo como dev full stack e mobile no desenvolvimento das aplicações da empresa.",
+    "tecnologias": ["TypeScript", "JavaScript", "React Native"],
+    "ordem": 2
+  }
+]

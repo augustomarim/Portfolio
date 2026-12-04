@@ -1,0 +1,9 @@
+---
+import perfil from '../data/perfil.json';
+const ano = new Date().getFullYear();
+---
+
+<footer class="mx-auto mt-8 flex w-full max-w-[1264px] flex-col gap-1 px-4 pb-8 pt-6 font-mono text-[13px] text-suave sm:flex-row sm:justify-between sm:px-6 lg:px-8">
+  <span>© {ano} {perfil.nome}</span>
+  <span>Feito com Astro · hospedado na Vercel</span>
+</footer>

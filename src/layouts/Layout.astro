@@ -1,0 +1,59 @@
+---
+import '@fontsource-variable/geist';
+import '@fontsource-variable/inter';
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/global.css';
+import perfil from '../data/perfil.json';
+import Navbar from '../components/Navbar.astro';
+import Rodape from '../components/Rodape.astro';
+
+interface Props {
+  titulo?: string;
+  descricao?: string;
+  imagem?: string;
+}
+const { titulo, descricao = perfil.descricao, imagem } = Astro.props;
+const tituloCompleto = titulo ? `${titulo} · ${perfil.nome}` : `${perfil.nome} — ${perfil.titulo}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const og = imagem ? new URL(imagem, Astro.site) : undefined;
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={canonical} />
+    <title>{tituloCompleto}</title>
+    <meta name="description" content={descricao} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={tituloCompleto} />
+    <meta property="og:description" content={descricao} />
+    <meta property="og:url" content={canonical} />
+    {og && <meta property="og:image" content={og} />}
+    <meta name="theme-color" content="#FAFAF9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0C0A09" media="(prefers-color-scheme: dark)" />
+    <script is:inline>
+      // Aplica o tema antes de desenhar a página (evita "piscar" branco).
+      // Usa a escolha salva; se não houver, segue o sistema operacional.
+      (function () {
+        var salvo = localStorage.getItem('tema');
+        var escuro = salvo ? salvo === 'escuro' : matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.classList.toggle('dark', escuro);
+      })();
+    </script>
+  </head>
+  <body class="min-h-screen bg-fundo font-sans text-texto antialiased">
+    <a
+      href="#conteudo"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-superficie focus:px-4 focus:py-2"
+      >Pular para o conteúdo</a
+    >
+    <Navbar />
+    <main id="conteudo" class="mx-auto w-full max-w-[1264px] px-4 sm:px-6 lg:px-8">
+      <slot />
+    </main>
+    <Rodape />
+  </body>
+</html>

@@ -1,0 +1,86 @@
+---
+import { render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import Tag from '../../components/Tag.astro';
+import Icone from '../../components/Icone.astro';
+import Botao from '../../components/Botao.astro';
+import { projetosPublicados, existeNoPublic } from '../../lib/dados';
+
+export async function getStaticPaths() {
+  const projetos = await projetosPublicados();
+  return projetos.map((p, i) => ({
+    params: { slug: p.id },
+    props: { projeto: p, proximo: projetos[(i + 1) % projetos.length] },
+  }));
+}
+
+const { projeto, proximo } = Astro.props;
+const { Content } = await render(projeto);
+const d = projeto.data;
+const capa = d.capa ?? d.imagem;
+const temCapa = capa && existeNoPublic(capa);
+---
+
+<Layout titulo={d.titulo} descricao={d.resumo} imagem={temCapa ? capa : undefined}>
+  <article class="pb-16 pt-10">
+    <a href="/projetos" class="inline-flex items-center gap-1.5 font-mono text-[13px] text-suave hover:text-destaque">
+      <Icone nome="voltar" tamanho={16} /> todos os projetos
+    </a>
+
+    <header class="mt-4 flex max-w-[820px] flex-col gap-4">
+      <h1 class="font-display text-[44px] font-bold leading-[1.05] tracking-[-0.03em] sm:text-[60px]">{d.titulo}</h1>
+      <p class="text-[18px] leading-[1.6] text-corpo">{d.resumo}</p>
+      <ul class="flex flex-wrap gap-2">
+        {d.tecnologias.map((t) => <li><Tag>{t}</Tag></li>)}
+      </ul>
+      {
+        (d.repo || d.demo) && (
+          <div class="flex flex-wrap gap-3 pt-2">
+            {d.demo && <Botao href={d.demo} externo>Abrir site ↗</Botao>}
+            {d.repo && (
+              <Botao href={d.repo} variante="secundario" externo>
+                <Icone nome="github" tamanho={18} /> Código
+              </Botao>
+            )}
+          </div>
+        )
+      }
+    </header>
+
+    <a
+      href={d.demo}
+      {...(d.demo ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+      class="relative mt-10 block aspect-[1200/630] overflow-hidden rounded-3xl border border-borda bg-placeholder"
+      style={d.imagemFundo ? `background: ${d.imagemFundo}` : undefined}
+      aria-label={d.demo ? `Abrir o site do ${d.titulo}` : undefined}
+    >
+      {
+        temCapa ? (
+          <img
+            src={capa}
+            alt={d.capa ? `Capa do projeto ${d.titulo}` : (d.imagemAlt ?? `Captura de tela do projeto ${d.titulo}`)}
+            class:list={['absolute inset-0 size-full', !d.capa && d.imagemAjuste === 'contain' ? 'object-contain p-[12%]' : 'object-cover']}
+          />
+        ) : (
+          <span class="absolute inset-0 flex items-center justify-center font-mono text-[13px] text-suave">imagem do projeto</span>
+        )
+      }
+    </a>
+
+    <div class="prosa mx-auto mt-6 max-w-[720px]">
+      <Content />
+    </div>
+
+    {
+      proximo && proximo.id !== projeto.id && (
+        <a href={`/projetos/${proximo.id}`} class="tile group mx-auto mt-16 flex max-w-[720px] items-center justify-between gap-4 hover:border-destaque/50">
+          <div>
+            <p class="rotulo text-suave">Próximo projeto</p>
+            <p class="mt-1 font-display text-[22px] font-semibold group-hover:text-destaque">{proximo.data.titulo}</p>
+          </div>
+          <Icone nome="seta" tamanho={24} />
+        </a>
+      )
+    }
+  </article>
+</Layout>

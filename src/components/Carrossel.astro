@@ -1,0 +1,176 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Icone from './Icone.astro';
+import Tag from './Tag.astro';
+import { existeNoPublic } from '../lib/dados';
+
+interface Props {
+  projetos: CollectionEntry<'projetos'>[];
+}
+const { projetos } = Astro.props;
+const varios = projetos.length > 1;
+const dois = (n: number) => String(n).padStart(2, '0');
+---
+
+<div data-carrossel class="flex flex-col gap-6">
+  <ul
+    data-trilho
+    class="sem-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth sm:gap-6"
+    aria-label="Projetos em destaque"
+    tabindex="0"
+  >
+    {
+      projetos.map((p, i) => {
+        const temImagem = p.data.imagem && existeNoPublic(p.data.imagem);
+        return (
+          <li
+            class:list={[
+              'tile flex shrink-0 snap-start flex-col gap-0 overflow-hidden !p-0 md:flex-row',
+              varios ? 'w-[88%] md:w-[min(900px,85%)]' : 'w-full',
+            ]}
+            aria-roledescription="slide"
+            aria-label={`${i + 1} de ${projetos.length}: ${p.data.titulo}`}
+          >
+            {/* Clicar na imagem abre o site do projeto (ou o case, se não houver demo) */}
+            <a
+              href={p.data.demo ?? `/projetos/${p.id}`}
+              {...(p.data.demo ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+              class="group/img relative block aspect-[16/10] overflow-hidden bg-placeholder md:aspect-auto md:min-h-[340px] md:w-[56%]"
+              style={p.data.imagemFundo ? `background: ${p.data.imagemFundo}` : undefined}
+              aria-label={p.data.demo ? `Abrir o site do ${p.data.titulo}` : `Ver o case do ${p.data.titulo}`}
+            >
+              {temImagem ? (
+                <img
+                  src={p.data.imagem}
+                  alt={p.data.imagemAlt ?? `Captura de tela do projeto ${p.data.titulo}`}
+                  class:list={[
+                    'absolute inset-0 size-full transition-transform duration-500 group-hover/img:scale-[1.04]',
+                    p.data.imagemAjuste === 'contain' ? 'object-contain p-[16%]' : 'object-cover',
+                  ]}
+                  loading={i === 0 ? 'eager' : 'lazy'}
+                />
+              ) : (
+                <span class="absolute inset-0 flex items-center justify-center font-mono text-[13px] text-suave">
+                  imagem do projeto
+                </span>
+              )}
+              {p.data.demo && (
+                <span class="absolute bottom-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-escuro/85 px-3 py-1.5 font-mono text-[12px] font-medium text-sobre-escuro backdrop-blur transition-colors group-hover/img:bg-destaque">
+                  abrir site ↗
+                </span>
+              )}
+            </a>
+            <div class="flex flex-1 flex-col gap-4 p-6 sm:p-8">
+              <p class="font-mono text-[13px] text-destaque">{dois(i + 1)} · destaque</p>
+              <h3 class="font-display text-[28px] font-semibold leading-tight tracking-[-0.02em]">{p.data.titulo}</h3>
+              <p class="leading-[1.6] text-corpo">{p.data.resumo}</p>
+              <ul class="flex flex-wrap gap-2">
+                {p.data.tecnologias.map((t) => (
+                  <li>
+                    <Tag>{t}</Tag>
+                  </li>
+                ))}
+              </ul>
+              <div class="mt-auto flex flex-wrap items-center gap-5 pt-2 text-[14px] font-semibold">
+                <a href={`/projetos/${p.id}`} class="inline-flex items-center gap-1.5 text-destaque hover:underline">
+                  Ver case <Icone nome="seta" tamanho={16} />
+                </a>
+                {p.data.repo && (
+                  <a href={p.data.repo} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 hover:text-destaque">
+                    <Icone nome="github" tamanho={16} /> Código
+                  </a>
+                )}
+              </div>
+            </div>
+          </li>
+        );
+      })
+    }
+  </ul>
+
+  {
+    varios && (
+      <div class="flex items-center justify-between gap-4">
+        <div class="flex items-center gap-2" role="tablist" aria-label="Escolher projeto">
+          {projetos.map((p, i) => (
+            <button
+              type="button"
+              data-ponto={i}
+              role="tab"
+              aria-label={`Ir para ${p.data.titulo}`}
+              aria-selected={i === 0 ? 'true' : 'false'}
+              class="h-2 w-2 rounded-full bg-borda transition-all aria-selected:w-6 aria-selected:bg-destaque"
+            />
+          ))}
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="font-mono text-[13px] text-suave" aria-live="polite">
+            <span data-atual>01</span> / {dois(projetos.length)}
+          </span>
+          <button
+            type="button"
+            data-anterior
+            aria-label="Projeto anterior"
+            class="flex size-11 items-center justify-center rounded-full border border-borda bg-superficie transition-colors hover:border-destaque disabled:opacity-40"
+          >
+            <Icone nome="anterior" tamanho={20} />
+          </button>
+          <button
+            type="button"
+            data-proximo
+            aria-label="Próximo projeto"
+            class="flex size-11 items-center justify-center rounded-full border border-borda bg-superficie transition-colors hover:border-destaque disabled:opacity-40"
+          >
+            <Icone nome="proximo" tamanho={20} />
+          </button>
+        </div>
+      </div>
+    )
+  }
+</div>
+
+<script>
+  // Carrossel: scroll-snap nativo + botões, pontos e setas do teclado. Sem autoplay.
+  document.querySelectorAll<HTMLElement>('[data-carrossel]').forEach((raiz) => {
+    const trilho = raiz.querySelector<HTMLElement>('[data-trilho]');
+    if (!trilho) return;
+    const slides = Array.from(trilho.children) as HTMLElement[];
+    const pontos = Array.from(raiz.querySelectorAll<HTMLButtonElement>('[data-ponto]'));
+    const atual = raiz.querySelector('[data-atual]');
+    const ant = raiz.querySelector<HTMLButtonElement>('[data-anterior]');
+    const prox = raiz.querySelector<HTMLButtonElement>('[data-proximo]');
+    if (slides.length < 2) return;
+
+    let indice = 0;
+    const irPara = (i: number) => {
+      const alvo = slides[Math.max(0, Math.min(slides.length - 1, i))];
+      trilho.scrollTo({ left: alvo.offsetLeft - trilho.offsetLeft, behavior: 'smooth' });
+    };
+    const marcar = (i: number) => {
+      indice = i;
+      pontos.forEach((p, j) => p.setAttribute('aria-selected', String(j === i)));
+      if (atual) atual.textContent = String(i + 1).padStart(2, '0');
+      if (ant) ant.disabled = i === 0;
+      if (prox) prox.disabled = i === slides.length - 1;
+    };
+
+    const obs = new IntersectionObserver(
+      (entradas) => {
+        entradas.forEach((e) => {
+          if (e.isIntersecting) marcar(slides.indexOf(e.target as HTMLElement));
+        });
+      },
+      { root: trilho, threshold: 0.6 },
+    );
+    slides.forEach((s) => obs.observe(s));
+
+    ant?.addEventListener('click', () => irPara(indice - 1));
+    prox?.addEventListener('click', () => irPara(indice + 1));
+    pontos.forEach((p, i) => p.addEventListener('click', () => irPara(i)));
+    trilho.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); irPara(indice + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); irPara(indice - 1); }
+    });
+    marcar(0);
+  });
+</script>

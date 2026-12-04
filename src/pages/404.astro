@@ -1,0 +1,13 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Botao from '../components/Botao.astro';
+---
+
+<Layout titulo="Página não encontrada">
+  <section class="flex min-h-[60vh] flex-col items-start justify-center gap-5">
+    <p class="font-mono text-[13px] text-destaque">erro 404</p>
+    <h1 class="font-display text-[44px] font-bold leading-tight tracking-[-0.03em] sm:text-[60px]">Essa página não existe.</h1>
+    <p class="text-suave">O link pode estar quebrado ou a página foi removida.</p>
+    <Botao href="/">Voltar ao início</Botao>
+  </section>
+</Layout>

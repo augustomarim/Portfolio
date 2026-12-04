@@ -1,0 +1,115 @@
+{
+  "nome": "Augusto Luiz Marim",
+  "titulo": "Desenvolvedor · Ciência da Computação",
+  "descricao": "Portfólio de Augusto Luiz Marim, desenvolvedor full stack, mobile e de realidade virtual, estudante de Ciência da Computação.",
+  "status": "aberto a novas oportunidades",
+  "local": "Vitória, ES — Brasil",
+  "fuso": "America/Sao_Paulo",
+  "fusoRotulo": "Brasília · UTC−3",
+  "email": "augustolm06@gmail.com",
+  "links": {
+    "github": "https://github.com/augustomarim",
+    "linkedin": "https://www.linkedin.com/in/augusto-luiz-marim-7827a133b/"
+  },
+  "githubUsuario": "augustomarim",
+  "foto": "/images/augusto.jpg",
+  "cv": {
+    "pdf": "/cv-augusto-marim.pdf",
+    "atualizadoEm": "2026"
+  },
+  "estudando": [
+    "system design",
+    "cloud (AWS)",
+    "testes automatizados"
+  ],
+  "sobreTitulo": "Sobre mim",
+  "sobre": [
+    "Sou desenvolvedor e estudante de Ciência da Computação na UVV, em Vitória (ES). Antes da tecnologia, me formei técnico em Agricultura pelo IFES, onde aprendi a resolver problemas práticos e a trabalhar com prazos e pessoas.",
+    "Hoje faço dois estágios em paralelo: na Syno Tecnologia, como dev full stack e mobile, com TypeScript e React Native em aplicações para a Lippaus; e na própria UVV, desenvolvendo aplicações de realidade virtual em Unity.",
+    "Falo inglês fluente (C2), estou aprendendo mandarim e sigo estudando para construir sistemas cada vez mais sólidos."
+  ],
+  "stack": [
+    {
+      "grupo": "Linguagens",
+      "itens": [
+        "TypeScript",
+        "JavaScript",
+        "Python",
+        "Java",
+        "C",
+        "C#",
+        "SQL"
+      ]
+    },
+    {
+      "grupo": "Front-end",
+      "itens": [
+        "React",
+        "Next.js",
+        "Astro",
+        "HTML",
+        "CSS",
+        "Tailwind"
+      ]
+    },
+    {
+      "grupo": "Back-end",
+      "itens": [
+        "Node.js",
+        "Express",
+        "Spring Boot",
+        "REST APIs",
+        "Prisma"
+      ]
+    },
+    {
+      "grupo": "Mobile",
+      "itens": [
+        "React Native"
+      ]
+    },
+    {
+      "grupo": "Dados",
+      "itens": [
+        "PostgreSQL",
+        "MySQL",
+        "MongoDB"
+      ]
+    },
+    {
+      "grupo": "Games",
+      "itens": [
+        "Unity"
+      ]
+    },
+    {
+      "grupo": "DevOps & ferramentas",
+      "itens": [
+        "Git",
+        "GitHub",
+        "Docker",
+        "Linux",
+        "Vercel",
+        "Figma"
+      ]
+    }
+  ],
+  "idiomas": [
+    {
+      "idioma": "Português",
+      "nivel": "Nativo",
+      "tom": "neutro"
+    },
+    {
+      "idioma": "Inglês",
+      "nivel": "Fluente · C2",
+      "tom": "vivo",
+      "certificado": "https://cert.staging.efset.org/en/RwFpq6"
+    },
+    {
+      "idioma": "Mandarim",
+      "nivel": "Aprendendo",
+      "tom": "destaque"
+    }
+  ]
+}

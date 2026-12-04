@@ -1,0 +1,57 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Tag from '../../components/Tag.astro';
+import Icone from '../../components/Icone.astro';
+import { projetosPublicados, existeNoPublic, mostrarRascunhos } from '../../lib/dados';
+
+const projetos = await projetosPublicados();
+---
+
+<Layout titulo="Projetos" descricao="Todos os projetos de Augusto Luiz Marim.">
+  <section class="pb-16 pt-10">
+    <a href="/" class="inline-flex items-center gap-1.5 font-mono text-[13px] text-suave hover:text-destaque">
+      <Icone nome="voltar" tamanho={16} /> início
+    </a>
+    <h1 class="mt-4 font-display text-[44px] font-bold tracking-[-0.03em] sm:text-[60px]">Projetos</h1>
+    <p class="mt-2 text-suave">{projetos.length} {projetos.length === 1 ? 'projeto' : 'projetos'}</p>
+
+    <ul class="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      {
+        projetos.map((p) => (
+          <li>
+            <a href={`/projetos/${p.id}`} class="tile group flex h-full flex-col gap-0 overflow-hidden !p-0 transition-colors hover:border-destaque/50">
+              <div class="relative aspect-[16/10] bg-placeholder" style={p.data.imagemFundo ? `background: ${p.data.imagemFundo}` : undefined}>
+                {p.data.imagem && existeNoPublic(p.data.imagem) ? (
+                  <img
+                    src={p.data.imagem}
+                    alt={p.data.imagemAlt ?? ''}
+                    class:list={['absolute inset-0 size-full', p.data.imagemAjuste === 'contain' ? 'object-contain p-[18%]' : 'object-cover']}
+                    loading="lazy"
+                  />
+                ) : (
+                  <span class="absolute inset-0 flex items-center justify-center font-mono text-[13px] text-suave">imagem do projeto</span>
+                )}
+              </div>
+              <div class="flex flex-1 flex-col gap-3 p-6">
+                <div class="flex items-center gap-2">
+                  <h2 class="font-display text-[22px] font-semibold tracking-[-0.02em] group-hover:text-destaque">{p.data.titulo}</h2>
+                  {mostrarRascunhos && p.data.rascunho && (
+                    <span class="rounded-full bg-placeholder px-2 py-0.5 font-mono text-[11px] text-suave">rascunho</span>
+                  )}
+                </div>
+                <p class="text-[15px] leading-[1.6] text-corpo">{p.data.resumo}</p>
+                <ul class="mt-auto flex flex-wrap gap-2 pt-2">
+                  {p.data.tecnologias.map((t) => (
+                    <li>
+                      <Tag>{t}</Tag>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Layout>
