@@ -170,6 +170,7 @@ const estilo = [
     border-radius: 6px;
     background: rgb(255 255 255 / 0.05);
     color: #bdb6cc;
+    cursor: pointer;
     transition: background 0.15s;
   }
   .controles button:hover {
@@ -272,11 +273,11 @@ const estilo = [
       max-height: none;
     }
     .barra {
-      cursor: var(--cursor-pegar, grab);
+      cursor: grab;
     }
     .janela[data-arrastando] .barra,
     .janela[data-arrastando] .barra * {
-      cursor: var(--cursor-segurando, grabbing);
+      cursor: grabbing;
     }
     .janela[data-max='true'] .barra {
       cursor: inherit;

@@ -154,24 +154,6 @@
   margin: 1.5rem 0;
 }
 
-/* Cursores em pixel art: Cursor Pixel Pack da Kenney (CC0), em /public/images/cursores.
-   Seta no geral, mãozinha nos links, luvinha aberta no que dá pra arrastar e fechada enquanto arrasta. */
-@media (pointer: fine) {
-  html {
-    cursor: url('/images/cursores/seta.png') 2 2, auto;
-  }
-  :where(a[href], button:not(:disabled), summary, label, select, [role='button'], [role='tab']) {
-    cursor: url('/images/cursores/mao-link.png') 11 4, pointer;
-  }
-  :where(input[type='text'], input[type='email'], textarea) {
-    cursor: text;
-  }
-  :root {
-    --cursor-pegar: url('/images/cursores/mao-aberta.png') 16 16, grab;
-    --cursor-segurando: url('/images/cursores/mao-fechada.png') 16 16, grabbing;
-  }
-}
-
 /* Troca suave entre as páginas, para o sistema não "piscar" ao abrir um arquivo */
 @view-transition {
   navigation: auto;
