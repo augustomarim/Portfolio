@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
+import Janela from '../../components/os/Janela.astro';
 import Tag from '../../components/Tag.astro';
 import Icone from '../../components/Icone.astro';
 import Botao from '../../components/Botao.astro';
@@ -15,72 +16,113 @@ export async function getStaticPaths() {
 }
 
 const { projeto, proximo } = Astro.props;
-const { Content } = await render(projeto);
+const { Content, headings } = await render(projeto);
 const d = projeto.data;
 const capa = d.capa ?? d.imagem;
 const temCapa = capa && existeNoPublic(capa);
+const secoes = headings.filter((h) => h.depth === 2);
+const ano = d.data.getUTCFullYear();
 ---
 
 <Layout titulo={d.titulo} descricao={d.resumo} imagem={temCapa ? capa : undefined}>
-  <article class="pb-16 pt-10">
-    <a href="/projetos" class="inline-flex items-center gap-1.5 font-mono text-[13px] text-suave hover:text-destaque">
-      <Icone nome="voltar" tamanho={16} /> todos os projetos
-    </a>
-
-    <header class="mt-4 flex max-w-[820px] flex-col gap-4">
-      <h1 class="font-display text-[44px] font-bold leading-[1.05] tracking-[-0.03em] sm:text-[60px]">{d.titulo}</h1>
-      <p class="text-[18px] leading-[1.6] text-corpo">{d.resumo}</p>
-      <ul class="flex flex-wrap gap-2">
-        {d.tecnologias.map((t) => <li><Tag>{t}</Tag></li>)}
-      </ul>
-      {
-        (d.repo || d.demo) && (
-          <div class="flex flex-wrap gap-3 pt-2">
-            {d.demo && <Botao href={d.demo} externo>Abrir site ↗</Botao>}
-            {d.repo && (
-              <Botao href={d.repo} variante="secundario" externo>
-                <Icone nome="github" tamanho={18} /> Código
-              </Botao>
-            )}
-          </div>
-        )
-      }
-    </header>
-
-    <a
-      href={d.demo}
-      {...(d.demo ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-      class="relative mt-10 block aspect-[1200/630] overflow-hidden rounded-3xl border border-borda bg-placeholder"
-      style={d.imagemFundo ? `background: ${d.imagemFundo}` : undefined}
-      aria-label={d.demo ? `Abrir o site do ${d.titulo}` : undefined}
-    >
-      {
-        temCapa ? (
-          <img
-            src={capa}
-            alt={d.capa ? `Capa do projeto ${d.titulo}` : (d.imagemAlt ?? `Captura de tela do projeto ${d.titulo}`)}
-            class:list={['absolute inset-0 size-full', !d.capa && d.imagemAjuste === 'contain' ? 'object-contain p-[12%]' : 'object-cover']}
-          />
-        ) : (
-          <span class="absolute inset-0 flex items-center justify-center font-mono text-[13px] text-suave">imagem do projeto</span>
-        )
-      }
-    </a>
-
-    <div class="prosa mx-auto mt-6 max-w-[720px]">
-      <Content />
-    </div>
-
-    {
-      proximo && proximo.id !== projeto.id && (
-        <a href={`/projetos/${proximo.id}`} class="tile group mx-auto mt-16 flex max-w-[720px] items-center justify-between gap-4 hover:border-destaque/50">
-          <div>
-            <p class="rotulo text-suave">Próximo projeto</p>
-            <p class="mt-1 font-display text-[22px] font-semibold group-hover:text-destaque">{proximo.data.titulo}</p>
-          </div>
-          <Icone nome="seta" tamanho={24} />
+  <Janela id="projetos" titulo={`~/projetos/${projeto.id}.md`} x={140} y={52} w={1180} h={780} pagina>
+    <div class="flex h-full min-h-0">
+      <!-- Índice e propriedades -->
+      <aside class="rolagem hidden w-[230px] shrink-0 flex-col gap-6 overflow-auto border-r border-white/6 bg-[#151320] p-4 lg:flex">
+        <a href="/projetos" class="flex items-center gap-1 font-mono text-[12px] text-suave hover:text-texto">
+          <Icone nome="anterior" tamanho={14} /> projetos
         </a>
-      )
-    }
-  </article>
+        {
+          secoes.length > 0 && (
+            <nav aria-label="Seções do case">
+              <p class="pb-2 font-mono text-[11px] uppercase tracking-[0.06em] text-apagado">Índice</p>
+              <ul class="flex flex-col gap-0.5">
+                {secoes.map((h) => (
+                  <li>
+                    <a href={`#${h.slug}`} class="block rounded-md px-2 py-1.5 text-[13px] text-corpo hover:bg-white/6 hover:text-texto">
+                      {h.text}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )
+        }
+        <div>
+          <p class="pb-2 font-mono text-[11px] uppercase tracking-[0.06em] text-apagado">Propriedades</p>
+          <dl class="flex flex-col gap-2 font-mono text-[12px]">
+            <div class="flex justify-between gap-2"><dt class="text-suave">ano</dt><dd>{ano}</dd></div>
+            <div class="flex justify-between gap-2"><dt class="text-suave">tipo</dt><dd>.md</dd></div>
+            {d.repo && <div class="flex justify-between gap-2"><dt class="text-suave">código</dt><dd><a href={d.repo} target="_blank" rel="noopener noreferrer" class="text-roxo-claro hover:underline">github ↗</a></dd></div>}
+            {d.demo && <div class="flex justify-between gap-2"><dt class="text-suave">site</dt><dd><a href={d.demo} target="_blank" rel="noopener noreferrer" class="text-roxo-claro hover:underline">abrir ↗</a></dd></div>}
+          </dl>
+        </div>
+      </aside>
+
+      <!-- Artigo -->
+      <article class="rolagem min-w-0 flex-1 overflow-auto">
+        <div class="mx-auto flex max-w-[760px] flex-col gap-4 px-5 pb-16 pt-6 sm:px-8 sm:pt-8">
+          <a href="/projetos" class="flex items-center gap-1 font-mono text-[12px] text-suave hover:text-texto lg:hidden">
+            <Icone nome="anterior" tamanho={14} /> projetos
+          </a>
+          <h1 class="font-display text-[38px] font-bold leading-[1.05] tracking-[-0.03em] sm:text-[48px]">{d.titulo}</h1>
+          <p class="text-[17px] leading-[1.6] text-corpo">{d.resumo}</p>
+          <ul class="flex flex-wrap gap-1.5">
+            {d.tecnologias.map((t) => <li><Tag>{t}</Tag></li>)}
+          </ul>
+          {
+            (d.repo || d.demo) && (
+              <div class="flex flex-wrap gap-2 pt-1">
+                {d.demo && <Botao href={d.demo} externo>Abrir site ↗</Botao>}
+                {d.repo && (
+                  <Botao href={d.repo} variante="secundario" externo>
+                    <Icone nome="github" tamanho={16} /> Código
+                  </Botao>
+                )}
+              </div>
+            )
+          }
+
+          <a
+            href={d.demo}
+            {...(d.demo ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+            class="relative mt-4 block aspect-[1200/630] overflow-hidden rounded-2xl border border-white/8 bg-white/5"
+            style={d.imagemFundo ? `background: ${d.imagemFundo}` : undefined}
+            aria-label={d.demo ? `Abrir o site do ${d.titulo}` : undefined}
+          >
+            {
+              temCapa ? (
+                <img
+                  src={capa}
+                  alt={d.capa ? `Capa do projeto ${d.titulo}` : (d.imagemAlt ?? `Captura de tela do projeto ${d.titulo}`)}
+                  class:list={['absolute inset-0 size-full', !d.capa && d.imagemAjuste === 'contain' ? 'object-contain p-[12%]' : 'object-cover']}
+                />
+              ) : (
+                <span class="absolute inset-0 flex items-center justify-center font-mono text-[12px] text-suave">imagem do projeto</span>
+              )
+            }
+          </a>
+
+          <div class="prosa">
+            <Content />
+          </div>
+
+          {
+            proximo && proximo.id !== projeto.id && (
+              <a
+                href={`/projetos/${proximo.id}`}
+                class="group mt-10 flex items-center justify-between gap-4 rounded-xl border border-white/8 bg-white/[0.03] p-5 hover:border-roxo/60"
+              >
+                <span>
+                  <span class="block font-mono text-[11.5px] text-suave">próximo arquivo</span>
+                  <span class="mt-1 block font-display text-[20px] font-semibold group-hover:text-limao">{proximo.data.titulo}</span>
+                </span>
+                <Icone nome="proximo" tamanho={22} />
+              </a>
+            )
+          }
+        </div>
+      </article>
+    </div>
+  </Janela>
 </Layout>

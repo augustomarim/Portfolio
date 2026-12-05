@@ -11,7 +11,15 @@ export interface Contribuicoes {
   diaSemana: number;
 }
 
-export async function buscarContribuicoes(usuario: string): Promise<Contribuicoes | null> {
+const cache = new Map<string, Promise<Contribuicoes | null>>();
+
+/** Uma busca por build, mesmo que vários componentes peçam os dados. */
+export function buscarContribuicoes(usuario: string): Promise<Contribuicoes | null> {
+  if (!cache.has(usuario)) cache.set(usuario, buscar(usuario));
+  return cache.get(usuario)!;
+}
+
+async function buscar(usuario: string): Promise<Contribuicoes | null> {
   if (!usuario) return null;
   try {
     const resposta = await fetch(

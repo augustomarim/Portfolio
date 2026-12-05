@@ -1,13 +1,28 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import Janela from '../components/os/Janela.astro';
+import Icone from '../components/Icone.astro';
 import Botao from '../components/Botao.astro';
 ---
 
 <Layout titulo="Página não encontrada">
-  <section class="flex min-h-[60vh] flex-col items-start justify-center gap-5">
-    <p class="font-mono text-[13px] text-destaque">erro 404</p>
-    <h1 class="font-display text-[44px] font-bold leading-tight tracking-[-0.03em] sm:text-[60px]">Essa página não existe.</h1>
-    <p class="text-suave">O link pode estar quebrado ou a página foi removida.</p>
-    <Botao href="/">Voltar ao início</Botao>
-  </section>
+  <Janela id="erro" titulo="augustOS — erro" x={470} y={250} w={500} pagina>
+    <div class="flex flex-col gap-5 p-6 max-lg:mx-auto max-lg:max-w-[480px] max-lg:pt-16">
+      <div class="flex items-start gap-4">
+        <span class="flex size-12 shrink-0 items-center justify-center rounded-xl bg-erro/15 text-erro">
+          <Icone nome="alerta" tamanho={24} />
+        </span>
+        <div>
+          <h1 class="font-display text-[22px] font-bold tracking-[-0.02em]">Arquivo não encontrado</h1>
+          <p class="mt-1 text-[14px] leading-[1.6] text-corpo">Esse endereço não existe no augustOS. Talvez o link esteja quebrado ou a página tenha mudado de lugar.</p>
+        </div>
+      </div>
+      <pre class="overflow-x-auto rounded-lg bg-terminal p-4 font-mono text-[12.5px] leading-[1.7] text-corpo"><span class="text-limao">$</span> cd ~/essa-pagina
+<span class="text-erro">→ não existe</span></pre>
+      <div class="flex flex-wrap justify-end gap-2">
+        <Botao href="/projetos" variante="secundario"><Icone nome="pasta" tamanho={15} /> Abrir Projetos</Botao>
+        <Botao href="/">Voltar ao início</Botao>
+      </div>
+    </div>
+  </Janela>
 </Layout>

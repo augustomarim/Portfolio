@@ -1,0 +1,300 @@
+---
+/**
+ * Janela do augustOS.
+ * - Desktop (≥1024px): fica solta na área de trabalho. Arrasta pela barra de título,
+ *   × fecha, — minimiza para o dock, □ maximiza. Posição e estado ficam salvos no navegador.
+ * - Celular/tablet: abre em tela cheia (via #id na URL), com "‹ Início" para voltar.
+ * Posição inicial: x/y no layout de referência 1440×900 (convertidos em % da tela).
+ */
+import Icone from '../Icone.astro';
+
+interface Props {
+  id: string;
+  titulo: string;
+  x?: number;
+  y?: number;
+  /** largura máxima em px */
+  w?: number;
+  /** altura fixa em px no desktop (opcional; sem ela a janela se ajusta ao conteúdo) */
+  h?: number;
+  tema?: 'escura' | 'clara' | 'terminal';
+  /** aberta ao carregar a home no desktop */
+  aberta?: boolean;
+  /** janela de página (projetos, case, currículo, 404): fechar volta para a home */
+  pagina?: boolean;
+  class?: string;
+  classeCorpo?: string;
+}
+const {
+  id,
+  titulo,
+  x = 140,
+  y = 64,
+  w = 600,
+  h,
+  tema = 'escura',
+  aberta = true,
+  pagina = false,
+  class: classe,
+  classeCorpo,
+} = Astro.props;
+
+const x0 = `${((x / 1440) * 100).toFixed(2)}vw`;
+const y0 = `${((y / 900) * 100).toFixed(2)}vh`;
+const estilo = [
+  `--x:${x0}`,
+  `--y:${y0}`,
+  `--x0:${x0}`,
+  `--y0:${y0}`,
+  `--w:${w}px`,
+  h ? `--h:${h}px` : '',
+].join(';');
+---
+
+<section
+  id={id}
+  data-janela={id}
+  data-tema={tema}
+  data-aberta={String(aberta)}
+  data-padrao-aberta={String(aberta)}
+  data-pagina={pagina ? 'true' : undefined}
+  data-com-altura={h ? 'true' : undefined}
+  aria-labelledby={`${id}-titulo`}
+  class:list={['janela', classe]}
+  style={estilo}
+>
+  <header data-barra class="barra">
+    <a href={pagina ? '/' : '#inicio'} class="voltar" data-voltar>
+      <Icone nome="anterior" tamanho={18} traco={2.2} /> Início
+    </a>
+    <span class="foco" aria-hidden="true"></span>
+    <h2 id={`${id}-titulo`} class="titulo">{titulo}</h2>
+    <div class="controles">
+      <button type="button" data-acao="minimizar" aria-label={`Minimizar ${titulo}`} title="Minimizar">
+        <Icone nome="minimizar" tamanho={12} traco={2.4} />
+      </button>
+      <button type="button" data-acao="maximizar" aria-label={`Maximizar ${titulo}`} title="Maximizar">
+        <Icone nome="maximizar" tamanho={12} traco={2.4} />
+      </button>
+      <button type="button" data-acao="fechar" class="fechar" aria-label={`Fechar ${titulo}`} title="Fechar">
+        <Icone nome="fechar" tamanho={12} traco={2.4} />
+      </button>
+    </div>
+  </header>
+  <div class:list={['corpo rolagem', classeCorpo]}>
+    <slot />
+  </div>
+</section>
+
+<style>
+  .janela {
+    --borda: rgb(255 255 255 / 0.08);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    color: var(--color-texto);
+    background: var(--color-janela);
+  }
+  .janela[data-tema='clara'] {
+    background: var(--color-papel);
+    color: var(--color-tinta);
+    --borda: rgb(0 0 0 / 0.12);
+  }
+  .janela[data-tema='terminal'] {
+    background: var(--color-terminal);
+  }
+
+  .barra {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    flex-shrink: 0;
+    padding: 0 8px 0 14px;
+    background: var(--color-barra);
+    border-bottom: 1px solid rgb(255 255 255 / 0.06);
+    user-select: none;
+  }
+  [data-tema='clara'] .barra {
+    background: var(--color-papel-barra);
+    border-bottom-color: rgb(0 0 0 / 0.08);
+  }
+  [data-tema='terminal'] .barra {
+    background: #100e17;
+  }
+  .titulo {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--color-suave);
+  }
+  [data-tema='clara'] .titulo {
+    color: #5a5560;
+  }
+  .foco {
+    display: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    background: var(--color-limao);
+    transform: rotate(45deg);
+    flex-shrink: 0;
+  }
+  .voltar {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    margin-left: -6px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--color-limao);
+  }
+  [data-tema='clara'] .voltar {
+    color: #6b4fe0;
+  }
+  .controles {
+    display: none;
+    gap: 4px;
+  }
+  .controles button {
+    display: flex;
+    width: 26px;
+    height: 22px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    background: rgb(255 255 255 / 0.05);
+    color: #bdb6cc;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .controles button:hover {
+    background: rgb(255 255 255 / 0.12);
+  }
+  [data-tema='clara'] .controles button {
+    background: rgb(0 0 0 / 0.05);
+    color: #5a5560;
+  }
+  .controles .fechar:hover,
+  .janela[data-ativa='true'] .controles .fechar {
+    background: rgb(255 95 122 / 0.18);
+    color: #ff8aa0;
+  }
+  .corpo {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+  }
+
+  /* ---------- Celular e tablet: tela cheia ---------- */
+  @media (max-width: 1023.98px) {
+    .janela:not([data-pagina]) {
+      display: none;
+    }
+    .janela:not([data-pagina]):target,
+    .janela[data-celular-aberta='true'] {
+      display: flex;
+      position: fixed;
+      inset: 0;
+      z-index: 60 !important;
+      animation: subir 0.22s ease-out;
+    }
+    .janela[data-pagina] {
+      min-height: 100dvh;
+      overflow: visible;
+    }
+    .janela[data-pagina] .barra {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+    .barra {
+      height: 52px;
+      padding-top: env(safe-area-inset-top);
+    }
+    .titulo {
+      text-align: center;
+    }
+    .voltar {
+      min-width: 72px;
+    }
+    .barra::after {
+      content: '';
+      min-width: 72px;
+    }
+  }
+  @keyframes subir {
+    from {
+      transform: translateY(24px);
+      opacity: 0;
+    }
+  }
+
+  /* ---------- Desktop: janela solta ---------- */
+  @media (min-width: 1024px) {
+    .janela {
+      position: absolute;
+      left: var(--x);
+      top: var(--y);
+      width: min(var(--w), calc(100vw - var(--x0) - 16px));
+      max-height: calc(100dvh - var(--y0) - 104px);
+      border: 1px solid var(--borda);
+      border-radius: 14px;
+      box-shadow: 0 20px 50px rgb(0 0 0 / 0.45);
+      z-index: 10;
+    }
+    .janela[data-com-altura] {
+      height: min(var(--h), calc(100dvh - var(--y0) - 104px));
+    }
+    .janela[data-ativa='true'] {
+      --borda: rgb(255 255 255 / 0.16);
+      box-shadow: 0 30px 70px rgb(0 0 0 / 0.6);
+    }
+    .janela[data-tema='clara'][data-ativa='true'] {
+      --borda: rgb(0 0 0 / 0.16);
+    }
+    .janela[data-ativa='true'] .foco {
+      display: block;
+    }
+    .janela[data-aberta='false'],
+    .janela[data-min='true'] {
+      display: none;
+    }
+    .janela[data-max='true'] {
+      left: 8px !important;
+      top: 42px !important;
+      width: calc(100vw - 16px);
+      height: calc(100dvh - 42px - 100px);
+      max-height: none;
+    }
+    .barra {
+      cursor: grab;
+    }
+    .janela[data-arrastando] .barra {
+      cursor: grabbing;
+    }
+    .janela[data-max='true'] .barra {
+      cursor: default;
+    }
+    .voltar {
+      display: none;
+    }
+    .controles {
+      display: flex;
+    }
+    .janela[data-abrindo] {
+      animation: abrir 0.18s ease-out;
+    }
+  }
+  @keyframes abrir {
+    from {
+      transform: scale(0.96);
+      opacity: 0;
+    }
+  }
+</style>

@@ -1,29 +1,40 @@
 ---
+// Botão do augustOS. Com href vira link; sem href vira <button>.
 interface Props {
-  href: string;
-  variante?: 'primario' | 'secundario' | 'claro';
+  href?: string;
+  variante?: 'primario' | 'secundario';
   externo?: boolean;
   download?: boolean;
   class?: string;
+  [atributo: string]: unknown;
 }
-const { href, variante = 'primario', externo = false, download = false, class: classe } = Astro.props;
+const { href, variante = 'primario', externo = false, download = false, class: classe, ...resto } = Astro.props;
 
 const estilos = {
-  primario: 'bg-destaque text-white hover:bg-destaque-escuro dark:text-tinta',
-  secundario: 'border-[1.5px] border-destaque text-texto hover:bg-destaque/10',
-  claro: 'bg-white text-tinta hover:bg-white/90',
+  primario: 'bg-limao text-tinta hover:brightness-110',
+  secundario: 'border border-white/15 bg-white/6 text-texto hover:bg-white/12',
 };
+const classes = [
+  'inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-[9px] px-3.5 py-2.5 text-[13px] font-semibold leading-none transition',
+  estilos[variante],
+  classe,
+];
 ---
 
-<a
-  href={href}
-  class:list={[
-    'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg px-5 py-3 text-[15px] font-semibold leading-none transition-colors',
-    estilos[variante],
-    classe,
-  ]}
-  {...externo ? { target: '_blank', rel: 'noopener noreferrer' } : {}}
-  {...download ? { download: '' } : {}}
->
-  <slot />
-</a>
+{
+  href ? (
+    <a
+      href={href}
+      class:list={classes}
+      {...(externo ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+      {...(download ? { download: '' } : {})}
+      {...resto}
+    >
+      <slot />
+    </a>
+  ) : (
+    <button type="button" class:list={classes} {...resto}>
+      <slot />
+    </button>
+  )
+}

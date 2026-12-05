@@ -1,65 +1,45 @@
 @import "tailwindcss";
 
-/* Tokens do Figma (variáveis "Cores" e estilos de texto) */
+/* Tokens do augustOS (Figma: coleção "augustOS · cores", modo Escuro).
+   O site tem um fundo temático fixo: não existe modo claro. */
 @theme {
-  --color-fundo: #fafaf9;
-  --color-superficie: #ffffff;
-  --color-placeholder: #e7e5e4;
-  --color-borda: #e7e5e4;
-  --color-texto: #0c0a09;
-  --color-suave: #78716c;
-  --color-destaque: #7c5cff;
-  --color-destaque-escuro: #6a48f5;
-  --color-escuro: #0c0a09;
-  --color-escuro-2: #1c1917;
-  --color-vivo: #b8f35d;
-  --color-sobre-escuro: #fafaf9;
-  --color-sobre-escuro-suave: #a8a29e;
-  /* Texto corrido (parágrafos) */
-  --color-corpo: #57534e;
-  --color-corpo-forte: #44403c;
-  /* Tinta fixa para texto sobre fundos claros (verde-limão, branco): não muda no modo escuro */
-  --color-tinta: #0c0a09;
+  --color-fundo: #0b0a16;
+  --color-indigo: #17113a;
+  --color-janela: #121019;
+  --color-barra: #1a1724;
+  --color-terminal: #07060c;
+  --color-texto: #f4f2fb;
+  --color-suave: #9a93ad;
+  --color-apagado: #6f6882;
+  --color-corpo: #cbc5d8;
+  --color-limao: #b8f35d;
+  --color-roxo: #7c5cff;
+  --color-roxo-claro: #a08cff;
+  --color-papel: #f4f1ea;
+  --color-papel-barra: #e6e1d6;
+  --color-postit: #f5e27a;
+  --color-erro: #ff5f7a;
+  --color-app-experiencia: #f0a04b;
+  --color-app-formacao: #4aa3ff;
+  --color-app-curriculo: #ff6b81;
+  --color-app-contato: #3fd0c9;
+  /* Tinta escura para texto sobre fundos claros (limão, papel, post-it) */
+  --color-tinta: #16131f;
 
   --font-display: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
 }
 
-/* Modo escuro: a classe "dark" no <html> troca as cores (só na tela; impressão é sempre clara) */
-@custom-variant dark (&:where(.dark, .dark *));
-
-@media screen {
-  :root.dark {
-    color-scheme: dark;
-    /* fundo quase preto + cards bem destacados */
-    --color-fundo: #0a0908;
-    --color-superficie: #1c1917;
-    --color-placeholder: #2f2a26;
-    --color-borda: #3a3430;
-    /* textos mais claros para leitura */
-    --color-texto: #fafaf9;
-    --color-suave: #bdb6b0;
-    --color-corpo: #e7e5e4;
-    --color-corpo-forte: #f5f5f4;
-    /* roxo mais luminoso para contrastar no escuro */
-    --color-destaque: #a08cff;
-    --color-destaque-escuro: #8f74ff;
-    /* tiles "escuros" ganham um tom violeta para se separar dos cards */
-    --color-escuro: #1d1636;
-    --color-escuro-2: #16131f;
-  }
-}
-
 @layer base {
-  html {
-    scroll-behavior: smooth;
-    scroll-padding-top: 5rem;
+  :root {
+    color-scheme: dark;
+  }
+  html,
+  body {
+    background: var(--color-fundo);
   }
   @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
     *,
     *::before,
     *::after {
@@ -68,24 +48,31 @@
     }
   }
   :focus-visible {
-    outline: 2px solid var(--color-destaque);
-    outline-offset: 3px;
+    outline: 2px solid var(--color-limao);
+    outline-offset: 2px;
   }
 }
 
-@utility tile {
-  border-radius: 1.5rem;
-  background: var(--color-superficie);
-  border: 1px solid var(--color-borda);
-  padding: 1.75rem;
+/* Papel de parede: gradiente índigo + brilhos + grade de pontos */
+@utility papel-de-parede {
+  background:
+    radial-gradient(closest-side, rgb(124 92 255 / 0.42), transparent) calc(100% + 180px) -260px / 820px 820px no-repeat,
+    radial-gradient(closest-side, rgb(184 243 93 / 0.13), transparent) -220px calc(100% + 120px) / 620px 620px no-repeat,
+    radial-gradient(circle, rgb(255 255 255 / 0.06) 1px, transparent 1.5px) 0 0 / 40px 40px,
+    linear-gradient(135deg, #0b0a16 0%, #17113a 55%, #08070d 100%);
+  background-attachment: fixed;
 }
 
-@utility rotulo {
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+/* Vidro: barra de menu, dock, notificações */
+@utility vidro {
+  background: rgb(17 15 26 / 0.78);
+  backdrop-filter: blur(20px) saturate(1.2);
+  -webkit-backdrop-filter: blur(20px) saturate(1.2);
+  border: 1px solid rgb(255 255 255 / 0.1);
+}
+
+@utility sombra-janela {
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.55);
 }
 
 @utility sem-scrollbar {
@@ -95,24 +82,41 @@
   }
 }
 
-/* Texto longo dos cases (markdown) */
+@utility pixelado {
+  image-rendering: pixelated;
+}
+
+/* Barra de rolagem discreta dentro das janelas */
+.rolagem {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.18) transparent;
+}
+
+/* Texto longo dos cases (markdown), no leitor escuro */
 .prosa h2 {
   font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 1.75rem;
+  font-weight: 700;
+  font-size: 1.5rem;
   letter-spacing: -0.02em;
-  margin: 2.5rem 0 0.75rem;
+  margin: 2.25rem 0 0.75rem;
+  scroll-margin-top: 1.5rem;
+}
+.prosa h2::before {
+  content: "## ";
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  color: var(--color-apagado);
 }
 .prosa h3 {
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: 1.25rem;
-  margin: 2rem 0 0.5rem;
+  font-size: 1.2rem;
+  margin: 1.75rem 0 0.5rem;
 }
 .prosa p,
 .prosa li {
-  color: var(--color-corpo-forte);
-  line-height: 1.75;
+  color: #d6d1e2;
+  line-height: 1.7;
 }
 .prosa p {
   margin: 0.75rem 0;
@@ -127,19 +131,25 @@
   padding-left: 1.25rem;
   margin: 0.75rem 0;
 }
+.prosa li::marker {
+  color: var(--color-limao);
+}
+.prosa strong {
+  color: var(--color-texto);
+}
 .prosa a {
-  color: var(--color-destaque);
+  color: var(--color-roxo-claro);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 .prosa code {
   font-family: var(--font-mono);
   font-size: 0.875em;
-  background: var(--color-placeholder);
+  background: rgb(255 255 255 / 0.08);
   padding: 0.1rem 0.35rem;
   border-radius: 0.35rem;
 }
 .prosa img {
-  border-radius: 1rem;
+  border-radius: 0.75rem;
   margin: 1.5rem 0;
 }

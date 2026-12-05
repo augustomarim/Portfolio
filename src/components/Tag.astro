@@ -10,38 +10,34 @@ const { class: classe } = Astro.props;
 const texto = (await Astro.slots.render('default')).trim();
 const nome = texto.replace(/&#x23;|&#35;/g, '#').replace(/&amp;/g, '&');
 const tec = tecnologias[nome];
-const cor = tec?.cor ?? null;
+const cor = tec?.cor ?? '#e7e3ef';
 ---
 
 <span
   class:list={[
-    'inline-flex h-[26px] items-center gap-1.5 rounded-full border px-2.5 align-top font-mono text-[13px] font-medium leading-none text-texto',
-    cor ? 'tag-cor' : 'border-transparent bg-placeholder',
+    'tag inline-flex h-[26px] items-center gap-1.5 rounded-full border px-2.5 align-top font-mono text-[12px] leading-none text-[#ece8f5]',
     classe,
   ]}
-  style={cor ? `--tag: ${cor}` : undefined}
+  style={`--tag: ${cor}`}
 >
   {
-    tec?.path && (
-      <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" class="shrink-0" fill={cor ? 'var(--tag)' : 'currentColor'}>
+    tec?.path ? (
+      <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" class="shrink-0" fill="var(--tag)">
         <path d={tec.path} />
       </svg>
+    ) : (
+      <span class="size-1.5 shrink-0 rounded-full bg-(--tag)" aria-hidden="true" />
     )
   }
   <Fragment set:html={texto} />
 </span>
 
 <style>
-  .tag-cor {
-    background: color-mix(in srgb, var(--tag) 11%, var(--color-superficie));
-    border-color: color-mix(in srgb, var(--tag) 28%, transparent);
+  .tag {
+    background: color-mix(in srgb, var(--tag) 13%, transparent);
+    border-color: color-mix(in srgb, var(--tag) 38%, transparent);
   }
-  /* No escuro: fundo mais tingido e borda mais forte, e o ícone clareia um pouco */
-  :global(.dark) .tag-cor {
-    background: color-mix(in srgb, var(--tag) 22%, var(--color-superficie));
-    border-color: color-mix(in srgb, var(--tag) 55%, transparent);
-  }
-  :global(.dark) .tag-cor svg {
-    fill: color-mix(in srgb, var(--tag) 75%, white);
+  .tag svg {
+    fill: color-mix(in srgb, var(--tag) 80%, white);
   }
 </style>

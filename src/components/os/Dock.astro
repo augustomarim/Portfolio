@@ -1,0 +1,126 @@
+---
+// Dock do augustOS (desktop): início, apps com indicador de aberto, bloco ? (Kirby) e redes.
+import perfil from '../../data/perfil.json';
+import Icone from '../Icone.astro';
+import IconeApp from './IconeApp.astro';
+import { appsDock, hrefApp } from '../../lib/apps';
+---
+
+<nav
+  data-sem-impressao
+  aria-label="Dock"
+  class="vidro fixed bottom-4 left-1/2 z-50 hidden -translate-x-1/2 items-center gap-1.5 rounded-[20px] p-2 shadow-[0_18px_50px_rgb(0_0_0/0.5)] lg:flex"
+>
+  <a
+    href="/"
+    class="mr-1 flex items-center gap-2.5 rounded-[13px] border border-white/8 bg-white/6 py-2 pl-3 pr-4 hover:bg-white/10"
+    title="Início"
+  >
+    <span class="size-2.5 rotate-45 rounded-[2px] bg-limao" aria-hidden="true"></span>
+    <span class="flex flex-col leading-tight">
+      <span class="text-[13px] font-semibold">Início</span>
+      <span class="font-mono text-[10.5px] text-limao">● aberto a oportunidades</span>
+    </span>
+  </a>
+
+  {
+    appsDock.map((app) => (
+      <a href={hrefApp(app)} data-abrir={app.id} data-dock={app.id} class="item" aria-label={app.rotulo}>
+        <IconeApp app={app} tamanho={42} raio={11} />
+        <span class="dica">{app.rotulo}</span>
+        <span class="ponto" aria-hidden="true" />
+      </a>
+    ))
+  }
+
+  <span class="mx-1 h-8 w-px bg-white/12" aria-hidden="true"></span>
+
+  <button type="button" data-bloco class="item" aria-label="Bloco ?">
+    <img src="/images/kirby/bloco.png" alt="" width="42" height="42" class="pixelado bloco size-[42px]" draggable="false" />
+    <span class="dica">?</span>
+  </button>
+
+  <span class="mx-1 h-8 w-px bg-white/12" aria-hidden="true"></span>
+
+  <a href={perfil.links.github} target="_blank" rel="noopener noreferrer" class="item" aria-label="GitHub">
+    <span class="rede"><Icone nome="github" tamanho={20} /></span>
+    <span class="dica">GitHub</span>
+  </a>
+  <a href={perfil.links.linkedin} target="_blank" rel="noopener noreferrer" class="item" aria-label="LinkedIn">
+    <span class="rede"><Icone nome="linkedin" tamanho={19} /></span>
+    <span class="dica">LinkedIn</span>
+  </a>
+</nav>
+
+<style>
+  .item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2px;
+    border-radius: 12px;
+    transition: transform 0.15s ease;
+  }
+  .item:hover {
+    transform: translateY(-4px);
+  }
+  .dica {
+    pointer-events: none;
+    position: absolute;
+    bottom: calc(100% + 12px);
+    left: 50%;
+    translate: -50% 4px;
+    white-space: nowrap;
+    border-radius: 7px;
+    padding: 4px 9px;
+    background: rgb(22 20 33 / 0.95);
+    border: 1px solid rgb(255 255 255 / 0.1);
+    font-size: 12px;
+    font-weight: 500;
+    opacity: 0;
+    transition:
+      opacity 0.12s,
+      translate 0.12s;
+  }
+  .item:hover .dica,
+  .item:focus-visible .dica {
+    opacity: 1;
+    translate: -50% 0;
+  }
+  .ponto {
+    position: absolute;
+    bottom: -5px;
+    width: 4px;
+    height: 4px;
+    border-radius: 99px;
+    background: var(--color-limao);
+    opacity: 0;
+  }
+  .item[data-aberto] .ponto {
+    opacity: 1;
+  }
+  .rede {
+    display: flex;
+    width: 42px;
+    height: 42px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 11px;
+    background: rgb(255 255 255 / 0.07);
+    border: 1px solid rgb(255 255 255 / 0.08);
+    color: #e6e1f0;
+  }
+  .bloco {
+    border-radius: 4px;
+    filter: drop-shadow(0 4px 8px rgb(0 0 0 / 0.4));
+  }
+  .bloco[data-batida] {
+    animation: batida 0.22s ease-out;
+  }
+  @keyframes batida {
+    40% {
+      transform: translateY(-12px);
+    }
+  }
+</style>

@@ -1,0 +1,179 @@
+---
+// Barra de menu do augustOS (só no desktop).
+import perfil from '../../data/perfil.json';
+import { apps, hrefApp } from '../../lib/apps';
+
+const janelas = ['projetos', 'terminal', 'sobre', 'experiencia', 'formacao', 'certificados', 'contato'].map((id) => apps[id]);
+const cidade = perfil.local.split('—')[0].trim();
+---
+
+<header
+  data-sem-impressao
+  class="vidro fixed inset-x-0 top-0 z-[55] hidden h-[34px] items-center justify-between border-x-0 border-t-0 px-4 text-[13px] lg:flex"
+>
+  <nav class="flex items-center gap-1" aria-label="Menu do sistema">
+    <a href="/" class="mr-2 flex items-center gap-2 rounded-md px-1.5 py-1 font-display font-bold tracking-[-0.01em] hover:bg-white/8">
+      <span class="size-2.5 rotate-45 rounded-[2px] bg-limao" aria-hidden="true"></span>
+      augustOS
+    </a>
+
+    <details class="menu">
+      <summary>Arquivo</summary>
+      <div class="vidro lista">
+        <a href="/projetos">Abrir ~/projetos</a>
+        <a href="/curriculo">Abrir Currículo.pdf</a>
+        <hr />
+        <a href={perfil.links.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <a href={perfil.links.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+        <a href={`mailto:${perfil.email}`}>Enviar e-mail</a>
+      </div>
+    </details>
+
+    <details class="menu">
+      <summary>Janelas</summary>
+      <div class="vidro lista">
+        <button type="button" data-organizar>Organizar janelas</button>
+        <button type="button" data-minimizar-todas>Minimizar todas</button>
+        <hr />
+        {
+          janelas.map((a) => (
+            <a href={hrefApp(a)} data-abrir={a.id}>
+              {a.rotulo}
+            </a>
+          ))
+        }
+      </div>
+    </details>
+
+    <details class="menu">
+      <summary>Visualizar</summary>
+      <div class="vidro lista">
+        <button type="button" data-tela-cheia>Tela cheia</button>
+        <button type="button" data-minimizar-todas>Mostrar área de trabalho</button>
+      </div>
+    </details>
+
+    <details class="menu">
+      <summary>Ajuda</summary>
+      <div class="vidro lista w-[300px]">
+        <p class="px-2.5 py-1.5 text-[12px] leading-[1.5] text-suave">
+          augustOS · o portfólio do {perfil.nome.split(' ')[0]}. Arraste as janelas pela barra de título; elas ficam onde você deixar.
+        </p>
+        <hr />
+        <p class="px-2.5 pb-0.5 pt-1.5 font-mono text-[11px] uppercase tracking-[0.06em] text-apagado">Créditos</p>
+        <a href="https://www.spriters-resource.com/ds_dsi/kirbymassattack/asset/40750/" target="_blank" rel="noopener noreferrer">
+          Kirby: Kirby Mass Attack (Nintendo/HAL) ↗
+        </a>
+        <a href="https://www.mariowiki.com/%3F_Block" target="_blank" rel="noopener noreferrer">
+          Bloco ?: Super Mario Bros. (Nintendo) ↗
+        </a>
+        <a href="https://lucide.dev" target="_blank" rel="noopener noreferrer">Ícones: Lucide ↗</a>
+      </div>
+    </details>
+  </nav>
+
+  <div class="flex items-center gap-5 font-mono text-[12px] text-suave">
+    <a href={perfil.links.github} target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 hover:text-texto">
+      <span class="relative flex size-2" aria-hidden="true">
+        <span class="absolute inline-flex size-full animate-ping rounded-full bg-limao/60"></span>
+        <span class="relative inline-flex size-2 rounded-full bg-limao"></span>
+      </span>
+      github · ao vivo
+    </a>
+    <span>{cidade}</span>
+    <time data-relogio data-fuso={perfil.fuso} class="text-texto">--</time>
+  </div>
+</header>
+
+<style>
+  .menu {
+    position: relative;
+  }
+  .menu summary {
+    list-style: none;
+    cursor: default;
+    border-radius: 6px;
+    padding: 4px 9px;
+    color: #d9d4e6;
+  }
+  .menu summary::-webkit-details-marker {
+    display: none;
+  }
+  .menu summary:hover,
+  .menu[open] summary {
+    background: rgb(255 255 255 / 0.1);
+  }
+  .lista {
+    position: absolute;
+    left: 0;
+    top: calc(100% + 6px);
+    z-index: 60;
+    display: flex;
+    min-width: 220px;
+    flex-direction: column;
+    border-radius: 10px;
+    padding: 5px;
+    background: rgb(22 20 33 / 0.94);
+    box-shadow: 0 18px 40px rgb(0 0 0 / 0.5);
+  }
+  .lista :is(a, button) {
+    border-radius: 6px;
+    padding: 6px 10px;
+    text-align: left;
+    color: #e6e1f0;
+    cursor: pointer;
+  }
+  .lista :is(a, button):hover {
+    background: var(--color-roxo);
+    color: white;
+  }
+  .lista hr {
+    margin: 4px 6px;
+    border-color: rgb(255 255 255 / 0.1);
+  }
+</style>
+
+<script>
+  // Relógio da barra de menu: "qui 4 dez 22:48"
+  document.querySelectorAll<HTMLTimeElement>('[data-relogio]').forEach((el) => {
+    const fuso = el.dataset.fuso || 'America/Sao_Paulo';
+    const dia = new Intl.DateTimeFormat('pt-BR', { weekday: 'short', day: 'numeric', month: 'short', timeZone: fuso });
+    const hora = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: fuso });
+    const atualizar = () => {
+      const agora = new Date();
+      const p = Object.fromEntries(dia.formatToParts(agora).map((x) => [x.type, x.value.replace('.', '')]));
+      el.textContent = `${p.weekday} ${p.day} ${p.month} ${hora.format(agora)}`;
+      el.dateTime = agora.toISOString();
+    };
+    atualizar();
+    setInterval(atualizar, 15_000);
+  });
+
+  // Menus: fecha ao clicar fora, ao escolher um item ou ao abrir outro menu.
+  const menus = Array.from(document.querySelectorAll<HTMLDetailsElement>('details.menu'));
+  document.addEventListener('click', (e) => {
+    const alvo = e.target as HTMLElement;
+    menus.forEach((m) => {
+      if (!m.contains(alvo) || alvo.closest('.lista :is(a, button)')) m.open = false;
+    });
+  });
+  menus.forEach((m) =>
+    m.addEventListener('toggle', () => {
+      if (m.open) menus.forEach((o) => o !== m && (o.open = false));
+    }),
+  );
+  // Passar o mouse de um menu aberto para outro troca de menu, como num sistema de verdade
+  menus.forEach((m) =>
+    m.querySelector('summary')?.addEventListener('mouseenter', () => {
+      if (menus.some((o) => o.open && o !== m)) m.open = true;
+    }),
+  );
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') menus.forEach((m) => (m.open = false));
+  });
+
+  document.querySelector('[data-tela-cheia]')?.addEventListener('click', () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen?.();
+  });
+</script>

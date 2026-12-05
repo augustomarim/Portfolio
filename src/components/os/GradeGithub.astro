@@ -1,0 +1,91 @@
+---
+/**
+ * Contribuições do GitHub em níveis de limão. O HTML já vem com os dados do build
+ * e o navegador busca os números atuais ao abrir a página (e a cada 10 min).
+ */
+import perfil from '../../data/perfil.json';
+import { buscarContribuicoes, niveisExemplo } from '../../lib/github';
+
+interface Props {
+  semanas?: number;
+  /** tamanho do quadradinho em px */
+  celula?: number;
+}
+const { semanas = 30, celula = 10 } = Astro.props;
+const contrib = await buscarContribuicoes(perfil.githubUsuario);
+const niveis = contrib ? contrib.niveis.slice(-((semanas - 1) * 7 + contrib.diaSemana + 1)) : niveisExemplo(semanas * 7);
+---
+
+<div class="flex justify-end overflow-hidden" aria-hidden="true">
+  <div
+    class="grade grid grid-flow-col grid-rows-7 gap-[3px]"
+    style={`--c:${celula}px`}
+    data-gh-grade
+    data-semanas={semanas}
+    data-gh-usuario={perfil.githubUsuario}
+  >
+    {niveis.map((n) => <span data-n={n} />)}
+  </div>
+</div>
+
+<style>
+  .grade :global(span) {
+    width: var(--c);
+    height: var(--c);
+    border-radius: 2.5px;
+    background: rgb(255 255 255 / 0.07);
+  }
+  .grade :global(span[data-n='1']) {
+    background: rgb(184 243 93 / 0.28);
+  }
+  .grade :global(span[data-n='2']) {
+    background: rgb(184 243 93 / 0.5);
+  }
+  .grade :global(span[data-n='3']) {
+    background: rgb(184 243 93 / 0.75);
+  }
+  .grade :global(span[data-n='4']) {
+    background: var(--color-limao);
+  }
+</style>
+
+<script>
+  const grades = Array.from(document.querySelectorAll<HTMLElement>('[data-gh-grade]'));
+  const usuario = grades[0]?.dataset.ghUsuario;
+
+  async function atualizar() {
+    if (!usuario) return;
+    try {
+      const r = await fetch(`https://github-contributions-api.jogruber.de/v4/${encodeURIComponent(usuario)}?y=last`, {
+        cache: 'no-store',
+      });
+      if (!r.ok) return;
+      const json: { total?: { lastYear?: number }; contributions?: { level: number; date: string }[] } = await r.json();
+      const hoje = new Date().toISOString().slice(0, 10);
+      const dias = (json.contributions ?? []).filter((d) => d.date <= hoje);
+      if (!dias.length) return;
+      // A última coluna termina no dia de hoje, com domingo no topo, como no GitHub
+      const diaSemana = new Date(dias[dias.length - 1].date + 'T00:00:00Z').getUTCDay();
+      for (const g of grades) {
+        const semanas = Number(g.dataset.semanas) || 30;
+        const niveis = dias.slice(-((semanas - 1) * 7 + diaSemana + 1)).map((d) => d.level);
+        g.replaceChildren(
+          ...niveis.map((n) => {
+            const s = document.createElement('span');
+            s.dataset.n = String(n);
+            return s;
+          }),
+        );
+      }
+      if (json.total?.lastYear != null) {
+        document.querySelectorAll('[data-gh-total]').forEach((el) => (el.textContent = String(json.total!.lastYear)));
+      }
+    } catch {
+      /* sem internet ou API fora do ar: mantém os dados do build */
+    }
+  }
+  if (grades.length) {
+    atualizar();
+    setInterval(atualizar, 10 * 60_000);
+  }
+</script>

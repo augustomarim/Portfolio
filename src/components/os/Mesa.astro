@@ -1,0 +1,36 @@
+---
+// Área de trabalho (desktop): ícones à esquerda e o nome em marca d'água.
+import perfil from '../../data/perfil.json';
+import IconeApp from './IconeApp.astro';
+import { iconesMesa, hrefApp } from '../../lib/apps';
+---
+
+<div data-sem-impressao class="hidden lg:block">
+  <p
+    aria-hidden="true"
+    class="pointer-events-none fixed bottom-[104px] right-8 select-none text-right font-display text-[clamp(48px,7vw,112px)] font-extrabold uppercase leading-[0.9] tracking-[-0.04em] text-white/[0.035]"
+  >
+    {perfil.nome.split(' ').slice(0, 2).join(' ')}<br />{perfil.nome.split(' ').slice(2).join(' ')}
+  </p>
+
+  <nav aria-label="Área de trabalho" class="fixed left-[26px] top-[58px] z-[5]">
+    <ul class="flex max-h-[calc(100dvh-170px)] flex-col flex-wrap gap-x-2 gap-y-3">
+      {
+        iconesMesa.map((app) => (
+          <li>
+            <a
+              href={hrefApp(app)}
+              data-abrir={app.href ? undefined : app.id}
+              class="group flex w-[94px] flex-col items-center gap-1.5 rounded-xl p-1.5 hover:bg-white/8 focus-visible:bg-white/10"
+            >
+              <IconeApp app={app} />
+              <span class="line-clamp-2 max-w-full rounded text-center text-[11.5px] leading-tight font-medium text-[#ece8f5] [text-shadow:0_1px_3px_rgb(0_0_0/0.6)]">
+                {app.rotulo}
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</div>

@@ -1,0 +1,33 @@
+---
+// Tile colorido de um app (área de trabalho, dock e grade do celular).
+import Icone from '../Icone.astro';
+import type { App } from '../../lib/apps';
+
+interface Props {
+  app: App;
+  /** lado do tile em px */
+  tamanho?: number;
+  raio?: number;
+  class?: string;
+}
+const { app, tamanho = 52, raio = 14, class: classe } = Astro.props;
+const icone = Math.round(tamanho * 0.46);
+---
+
+<span
+  class:list={['tile-app relative flex shrink-0 items-center justify-center', classe]}
+  style={`--cor:${app.cor};width:${tamanho}px;height:${tamanho}px;border-radius:${raio}px;color:${app.corIcone}`}
+  aria-hidden="true"
+>
+  <Icone nome={app.icone} tamanho={icone} traco={2} />
+  <slot />
+</span>
+
+<style>
+  .tile-app {
+    background: linear-gradient(160deg, color-mix(in srgb, var(--cor) 100%, white 14%), color-mix(in srgb, var(--cor) 78%, black));
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.28),
+      0 6px 16px rgb(0 0 0 / 0.35);
+  }
+</style>

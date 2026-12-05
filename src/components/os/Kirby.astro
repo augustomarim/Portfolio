@@ -1,0 +1,235 @@
+---
+/**
+ * Easter egg: cada clique no bloco ? do dock solta um Kirby (Kirby Mass Attack)
+ * que rola pela tela, para e dorme sozinho. Só no desktop.
+ * Sprites: The Spriters Resource (asset 40750), recortados em tiras em /public/images/kirby.
+ */
+---
+
+<div data-kirbys data-sem-impressao class="pointer-events-none fixed inset-x-0 bottom-0 z-[45] hidden h-0 lg:block" aria-hidden="true">
+</div>
+
+<style is:global>
+  .kirby {
+    position: absolute;
+    bottom: 2px;
+    left: 0;
+    will-change: transform;
+  }
+  .kirby-sprite {
+    --escala: 2;
+    width: calc(var(--fw) * var(--escala) * 1px);
+    height: calc(var(--fh) * var(--escala) * 1px);
+    background-image: var(--img);
+    background-repeat: no-repeat;
+    background-size: calc(var(--fw) * var(--n) * var(--escala) * 1px) 100%;
+    image-rendering: pixelated;
+    animation: kirby-quadros var(--dur) steps(var(--n)) infinite;
+    pointer-events: auto;
+    cursor: pointer;
+    transform-origin: bottom center;
+  }
+  .kirby[data-lado='esquerda'] .kirby-sprite {
+    transform: scaleX(-1);
+  }
+  .kirby[data-caindo] .kirby-sprite {
+    animation-play-state: paused;
+  }
+  .kirby[data-pulo] .kirby-sprite {
+    animation:
+      kirby-quadros var(--dur) steps(var(--n)) infinite,
+      kirby-pulo 0.45s ease-out;
+  }
+  .kirby[data-lado='esquerda'][data-pulo] .kirby-sprite {
+    animation:
+      kirby-quadros var(--dur) steps(var(--n)) infinite,
+      kirby-pulo-esq 0.45s ease-out;
+  }
+  .kirby-zz {
+    position: absolute;
+    left: 70%;
+    bottom: 80%;
+    font: 700 13px var(--font-mono);
+    color: #cfe9ff;
+    text-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
+    animation: kirby-zz 2s ease-in-out infinite;
+  }
+  @keyframes kirby-quadros {
+    to {
+      background-position-x: calc(var(--fw) * var(--n) * var(--escala) * -1px);
+    }
+  }
+  @keyframes kirby-pulo {
+    40% {
+      transform: translateY(-34px) scaleY(1.05);
+    }
+  }
+  @keyframes kirby-pulo-esq {
+    from,
+    to {
+      transform: scaleX(-1);
+    }
+    40% {
+      transform: scaleX(-1) translateY(-34px) scaleY(1.05);
+    }
+  }
+  @keyframes kirby-zz {
+    0% {
+      opacity: 0;
+      transform: translate(0, 4px) scale(0.8);
+    }
+    30%,
+    70% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(10px, -14px) scale(1.1);
+    }
+  }
+</style>
+
+<script>
+  type Modo = 'parado' | 'andando' | 'dormindo';
+
+  // Tiras de quadros: largura e altura de cada quadro, quantidade e duração do ciclo
+  const SPRITES: Record<Modo, { fw: number; fh: number; n: number; dur: string }> = {
+    parado: { fw: 33, fh: 42, n: 9, dur: '1.1s' },
+    andando: { fw: 34, fh: 37, n: 10, dur: '0.6s' },
+    dormindo: { fw: 34, fh: 33, n: 10, dur: '1.6s' },
+  };
+  const VELOCIDADE = 70; // px/s rolando
+  const MAXIMO = 12;
+
+  interface Kirby {
+    el: HTMLElement;
+    sprite: HTMLElement;
+    x: number;
+    dir: 1 | -1;
+    modo: Modo;
+    ate: number;
+    caindo: boolean;
+  }
+
+  const desktop = matchMedia('(min-width: 1024px)');
+  const camada = document.querySelector<HTMLElement>('[data-kirbys]');
+  const bloco = document.querySelector<HTMLElement>('[data-bloco]');
+  const kirbys: Kirby[] = [];
+  const sorteio = (min: number, max: number) => min + Math.random() * (max - min);
+
+  function definirModo(k: Kirby, modo: Modo, agora = performance.now()) {
+    k.modo = modo;
+    const s = SPRITES[modo];
+    k.sprite.style.setProperty('--fw', String(s.fw));
+    k.sprite.style.setProperty('--fh', String(s.fh));
+    k.sprite.style.setProperty('--n', String(s.n));
+    k.sprite.style.setProperty('--dur', s.dur);
+    k.sprite.style.setProperty('--img', `url(/images/kirby/${modo}.png)`);
+    k.el.querySelector('.kirby-zz')?.remove();
+    if (modo === 'dormindo') {
+      const zz = document.createElement('span');
+      zz.className = 'kirby-zz';
+      zz.textContent = 'z';
+      k.el.append(zz);
+    }
+    const duracao = { andando: sorteio(2500, 6000), parado: sorteio(1500, 4000), dormindo: sorteio(6000, 12000) }[modo];
+    k.ate = agora + duracao;
+  }
+
+  function proximoModo(k: Kirby) {
+    if (k.modo === 'andando') return Math.random() < 0.75 ? 'parado' : 'dormindo';
+    if (k.modo === 'dormindo') return 'parado';
+    // parado: quase sempre volta a rolar; às vezes cochila
+    if (Math.random() < 0.25) return 'dormindo';
+    if (Math.random() < 0.5) k.dir = k.dir === 1 ? -1 : 1;
+    return 'andando';
+  }
+
+  function soltarKirby() {
+    if (!camada || !bloco) return;
+    const r = bloco.getBoundingClientRect();
+    const el = document.createElement('div');
+    el.className = 'kirby';
+    const sprite = document.createElement('div');
+    sprite.className = 'kirby-sprite';
+    el.append(sprite);
+    camada.append(el);
+
+    const k: Kirby = {
+      el,
+      sprite,
+      x: r.left + r.width / 2 - 34,
+      dir: Math.random() < 0.5 ? 1 : -1,
+      modo: 'parado',
+      ate: 0,
+      caindo: true,
+    };
+    definirModo(k, 'parado');
+    el.dataset.lado = k.dir === 1 ? 'direita' : 'esquerda';
+    el.toggleAttribute('data-caindo', true);
+
+    // Sai de dentro do bloco, sobe e cai até o chão (atrás do dock)
+    const alturaBloco = innerHeight - r.top;
+    el.animate(
+      [
+        { transform: `translate(${k.x}px, ${-alturaBloco + 20}px) scale(0.4)` },
+        { transform: `translate(${k.x}px, ${-alturaBloco - 70}px) scale(1)`, offset: 0.35 },
+        { transform: `translate(${k.x}px, 0px) scale(1)` },
+      ],
+      { duration: 900, easing: 'cubic-bezier(.3,.6,.5,1)' },
+    ).finished.then(() => {
+      k.caindo = false;
+      el.removeAttribute('data-caindo');
+      definirModo(k, 'andando');
+    });
+
+    // Clique no Kirby: acorda se estiver dormindo; senão dá um pulinho
+    sprite.addEventListener('click', () => {
+      if (k.modo === 'dormindo') definirModo(k, 'parado');
+      el.removeAttribute('data-pulo');
+      void el.offsetWidth;
+      el.toggleAttribute('data-pulo', true);
+    });
+
+    kirbys.push(k);
+    while (kirbys.length > MAXIMO) kirbys.shift()!.el.remove();
+    if (kirbys.length === 1) requestAnimationFrame(passo);
+  }
+
+  let anterior = performance.now();
+  function passo(agora: number) {
+    const dt = Math.min(0.05, (agora - anterior) / 1000);
+    anterior = agora;
+    const largura = innerWidth;
+    for (const k of kirbys) {
+      if (k.caindo) continue;
+      if (agora > k.ate) definirModo(k, proximoModo(k), agora);
+      if (k.modo === 'andando') {
+        k.x += k.dir * VELOCIDADE * dt;
+        // Bate na borda e volta
+        if (k.x < 4) {
+          k.x = 4;
+          k.dir = 1;
+        } else if (k.x > largura - 74) {
+          k.x = largura - 74;
+          k.dir = -1;
+        }
+      }
+      k.el.dataset.lado = k.dir === 1 ? 'direita' : 'esquerda';
+      k.el.style.transform = `translateX(${k.x}px)`;
+    }
+    if (kirbys.length) requestAnimationFrame(passo);
+  }
+
+  bloco?.addEventListener('click', () => {
+    if (!desktop.matches) return;
+    const img = bloco.querySelector('img');
+    img?.removeAttribute('data-batida');
+    void img?.getBoundingClientRect();
+    img?.toggleAttribute('data-batida', true);
+    anterior = performance.now();
+    soltarKirby();
+  });
+
+  // Ao ir para o celular, os Kirbys somem (a camada é escondida pelo CSS)
+</script>

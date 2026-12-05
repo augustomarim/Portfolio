@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import Janela from '../components/os/Janela.astro';
 import Icone from '../components/Icone.astro';
 import perfil from '../data/perfil.json';
 import { experiencias, formacoes, cursosPublicados, projetosDestaque, existeNoPublic, periodo } from '../lib/dados';
@@ -13,166 +14,220 @@ const site = (Astro.site?.href ?? '').replace(/^https?:\/\//, '').replace(/\/$/,
 ---
 
 <Layout titulo="Currículo" descricao={`Currículo de ${perfil.nome}.`}>
-  <div class="flex flex-wrap items-center justify-between gap-3 pt-8 print:hidden">
-    <a href="/" class="inline-flex items-center gap-1.5 font-mono text-[13px] text-suave hover:text-destaque">
-      <Icone nome="voltar" tamanho={16} /> início
-    </a>
-    <div class="flex gap-3">
-      <button
-        type="button"
-        data-imprimir
-        class="inline-flex items-center gap-2 rounded-lg border-[1.5px] border-destaque px-4 py-2.5 text-[14px] font-semibold hover:bg-destaque/10"
-      >
-        <Icone nome="imprimir" tamanho={16} /> Imprimir / salvar PDF
-      </button>
-      {
-        temPdf && (
-          <a href={perfil.cv.pdf} download class="inline-flex items-center gap-2 rounded-lg bg-destaque px-4 py-2.5 text-[14px] font-semibold text-white dark:text-tinta hover:bg-destaque-escuro">
-            <Icone nome="download" tamanho={16} /> Baixar PDF
-          </a>
-        )
-      }
+  <Janela id="curriculo" titulo="Currículo.pdf" x={140} y={52} w={1180} h={780} pagina classeCorpo="!overflow-hidden">
+    <div class="flex h-full flex-col">
+      <!-- Barra de ferramentas -->
+      <div data-sem-impressao class="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-white/6 bg-[#151320] px-3 py-2">
+        <div class="flex items-center gap-1 font-mono text-[12px] text-suave">
+          <span class="px-2">página 1 / 1</span>
+          <span class="mx-1 hidden h-4 w-px bg-white/10 sm:block"></span>
+          <button type="button" data-zoom="-1" class="ferramenta hidden sm:flex" aria-label="Diminuir zoom"><Icone nome="zoomMenos" tamanho={16} /></button>
+          <span data-zoom-valor class="hidden w-12 text-center sm:block">100%</span>
+          <button type="button" data-zoom="1" class="ferramenta hidden sm:flex" aria-label="Aumentar zoom"><Icone nome="zoomMais" tamanho={16} /></button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" data-imprimir class="ferramenta gap-1.5 px-2.5 text-[12.5px] font-medium text-corpo">
+            <Icone nome="imprimir" tamanho={15} /> Imprimir
+          </button>
+          {
+            temPdf && (
+              <a href={perfil.cv.pdf} download class="inline-flex items-center gap-1.5 rounded-lg bg-limao px-3 py-1.5 text-[12.5px] font-semibold text-tinta hover:brightness-110">
+                <Icone nome="download" tamanho={15} /> Baixar PDF
+              </a>
+            )
+          }
+        </div>
+      </div>
+
+      <!-- Página -->
+      <div class="visor rolagem min-h-0 flex-1 overflow-auto bg-[#2a2733] p-3 sm:p-8">
+        <article data-folha class="cv mx-auto w-full max-w-[794px] bg-white p-7 text-[#1d1a24] shadow-[0_10px_40px_rgb(0_0_0/0.45)] sm:p-12">
+          <header class="flex flex-col gap-1.5 border-b border-[#e4e0ea] pb-5">
+            <h1 class="font-display text-[30px] font-bold leading-tight tracking-[-0.03em]">{perfil.nome}</h1>
+            <p class="text-[15px] text-[#4a4555]">{perfil.titulo}</p>
+            <p class="flex flex-wrap gap-x-4 gap-y-1 font-mono text-[11.5px] text-[#6a6475]">
+              <span>{perfil.local}</span>
+              <a href={`mailto:${perfil.email}`}>{perfil.email}</a>
+              <a href={perfil.links.github}>{perfil.links.github.replace('https://', '')}</a>
+              <a href={perfil.links.linkedin}>{perfil.links.linkedin.replace('https://www.', '')}</a>
+              {site && <a href={Astro.site}>{site}</a>}
+            </p>
+          </header>
+
+          <section class="cv-secao">
+            <h2>Resumo</h2>
+            {perfil.sobre.map((p) => <p class="text-[13.5px] leading-[1.65] text-[#33303b]">{p}</p>)}
+          </section>
+
+          {
+            exps.length > 0 && (
+              <section class="cv-secao">
+                <h2>Experiência</h2>
+                <ul class="flex flex-col gap-3.5">
+                  {exps.map((e) => (
+                    <li>
+                      <div class="flex flex-wrap items-baseline justify-between gap-x-4">
+                        <h3 class="text-[14px] font-semibold">{e.data.cargo}</h3>
+                        <span class="font-mono text-[11.5px] text-[#6a6475]">{periodo(e.data.inicio, e.data.fim)}</span>
+                      </div>
+                      <p class="text-[13px] font-medium text-[#5b3fd6]">{e.data.empresa}</p>
+                      <p class="mt-0.5 text-[13.5px] leading-[1.6] text-[#33303b]">{e.data.descricao}</p>
+                      {e.data.tecnologias.length > 0 && (
+                        <p class="mt-0.5 font-mono text-[11px] text-[#6a6475]">{e.data.tecnologias.join(' · ')}</p>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )
+          }
+
+          <section class="cv-secao">
+            <h2>Formação</h2>
+            <ul class="flex flex-col gap-2.5">
+              {
+                forms.map((f) => (
+                  <li>
+                    <div class="flex flex-wrap items-baseline justify-between gap-x-4">
+                      <h3 class="text-[14px] font-semibold">{f.data.curso}</h3>
+                      <span class="font-mono text-[11.5px] text-[#6a6475]">{periodo(f.data.inicio, f.data.fim, f.data.previsao)}</span>
+                    </div>
+                    <p class="text-[13px] text-[#4a4555]">{f.data.instituicao} · {f.data.tipo}</p>
+                  </li>
+                ))
+              }
+            </ul>
+          </section>
+
+          {
+            projetos.length > 0 && (
+              <section class="cv-secao">
+                <h2>Projetos</h2>
+                <ul class="flex flex-col gap-2.5">
+                  {projetos.map((p) => (
+                    <li>
+                      <h3 class="text-[14px] font-semibold">{p.data.titulo}</h3>
+                      <p class="text-[13.5px] leading-[1.6] text-[#33303b]">{p.data.resumo}</p>
+                      <p class="font-mono text-[11px] text-[#6a6475]">{p.data.tecnologias.join(' · ')}</p>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )
+          }
+
+          <section class="cv-secao">
+            <h2>Competências</h2>
+            <dl class="flex flex-col gap-1 text-[13px]">
+              {
+                perfil.stack.map((g) => (
+                  <div class="flex flex-col sm:flex-row sm:gap-3">
+                    <dt class="shrink-0 font-semibold sm:w-[150px]">{g.grupo}</dt>
+                    <dd class="text-[#33303b]">{g.itens.join(', ')}</dd>
+                  </div>
+                ))
+              }
+            </dl>
+          </section>
+
+          <section class="cv-secao">
+            <h2>Idiomas</h2>
+            <p class="text-[13px] text-[#33303b]">{perfil.idiomas.map((i) => `${i.idioma} — ${i.nivel}`).join(' · ')}</p>
+          </section>
+
+          {
+            cursos.length > 0 && (
+              <section class="cv-secao">
+                <h2>Cursos & certificações</h2>
+                <ul class="flex flex-col gap-0.5 text-[13px]">
+                  {cursos.map((c) => (
+                    <li>
+                      {c.data.ano && (
+                        <>
+                          <span class="font-mono text-[11.5px] text-[#6a6475]">{c.data.ano}</span> ·{' '}
+                        </>
+                      )}
+                      <span class="font-medium">{c.data.nome}</span> — {c.data.instituicao}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )
+          }
+        </article>
+      </div>
     </div>
-  </div>
-
-  <article class="cv mx-auto my-8 max-w-[820px] rounded-3xl border border-borda bg-superficie p-8 sm:p-12 print:my-0 print:max-w-none print:rounded-none print:border-0 print:p-0">
-    <header class="flex flex-col gap-2 border-b border-borda pb-6">
-      <h1 class="font-display text-[36px] font-bold leading-tight tracking-[-0.03em]">{perfil.nome}</h1>
-      <p class="text-[17px] text-corpo">{perfil.titulo}</p>
-      <p class="flex flex-wrap gap-x-4 gap-y-1 font-mono text-[12.5px] text-suave">
-        <span>{perfil.local}</span>
-        <a href={`mailto:${perfil.email}`}>{perfil.email}</a>
-        <a href={perfil.links.github}>{perfil.links.github.replace('https://', '')}</a>
-        <a href={perfil.links.linkedin}>{perfil.links.linkedin.replace('https://www.', '')}</a>
-        {site && <a href={Astro.site}>{site}</a>}
-      </p>
-    </header>
-
-    <section class="cv-secao">
-      <h2>Resumo</h2>
-      {perfil.sobre.map((p) => <p class="text-[15px] leading-[1.65] text-corpo-forte">{p}</p>)}
-    </section>
-
-    {
-      exps.length > 0 && (
-        <section class="cv-secao">
-          <h2>Experiência</h2>
-          <ul class="flex flex-col gap-4">
-            {exps.map((e) => (
-              <li>
-                <div class="flex flex-wrap items-baseline justify-between gap-x-4">
-                  <h3 class="font-semibold">{e.data.cargo}</h3>
-                  <span class="font-mono text-[12.5px] text-suave">{periodo(e.data.inicio, e.data.fim)}</span>
-                </div>
-                <p class="text-[14px] text-destaque">{e.data.empresa}</p>
-                <p class="mt-1 text-[14.5px] leading-[1.6] text-corpo-forte">{e.data.descricao}</p>
-                {e.data.tecnologias.length > 0 && (
-                  <p class="mt-1 font-mono text-[12px] text-suave">{e.data.tecnologias.join(' · ')}</p>
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )
-    }
-
-    <section class="cv-secao">
-      <h2>Formação</h2>
-      <ul class="flex flex-col gap-3">
-        {
-          forms.map((f) => (
-            <li>
-              <div class="flex flex-wrap items-baseline justify-between gap-x-4">
-                <h3 class="font-semibold">{f.data.curso}</h3>
-                <span class="font-mono text-[12.5px] text-suave">{periodo(f.data.inicio, f.data.fim, f.data.previsao)}</span>
-              </div>
-              <p class="text-[14px] text-corpo">{f.data.instituicao} · {f.data.tipo}</p>
-            </li>
-          ))
-        }
-      </ul>
-    </section>
-
-    {
-      projetos.length > 0 && (
-        <section class="cv-secao">
-          <h2>Projetos</h2>
-          <ul class="flex flex-col gap-3">
-            {projetos.map((p) => (
-              <li>
-                <h3 class="font-semibold">{p.data.titulo}</h3>
-                <p class="text-[14.5px] leading-[1.6] text-corpo-forte">{p.data.resumo}</p>
-                <p class="font-mono text-[12px] text-suave">{p.data.tecnologias.join(' · ')}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )
-    }
-
-    <section class="cv-secao">
-      <h2>Competências</h2>
-      <dl class="flex flex-col gap-1.5 text-[14px]">
-        {
-          perfil.stack.map((g) => (
-            <div class="flex flex-col sm:flex-row sm:gap-3">
-              <dt class="shrink-0 font-semibold sm:w-[170px]">{g.grupo}</dt>
-              <dd class="text-corpo-forte">{g.itens.join(', ')}</dd>
-            </div>
-          ))
-        }
-      </dl>
-    </section>
-
-    <section class="cv-secao">
-      <h2>Idiomas</h2>
-      <p class="text-[14px] text-corpo-forte">{perfil.idiomas.map((i) => `${i.idioma} — ${i.nivel}`).join(' · ')}</p>
-    </section>
-
-    {
-      cursos.length > 0 && (
-        <section class="cv-secao">
-          <h2>Cursos & certificações</h2>
-          <ul class="flex flex-col gap-1 text-[14px]">
-            {cursos.map((c) => (
-              <li>
-                {c.data.ano && <><span class="font-mono text-[12.5px] text-suave">{c.data.ano}</span> · </>}<span class="font-medium">{c.data.nome}</span> — {c.data.instituicao}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )
-    }
-  </article>
+  </Janela>
 </Layout>
 
 <style>
+  .ferramenta {
+    display: inline-flex;
+    height: 30px;
+    min-width: 30px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 7px;
+    color: var(--color-corpo);
+  }
+  .ferramenta:hover {
+    background: rgb(255 255 255 / 0.08);
+    color: var(--color-texto);
+  }
+  .cv {
+    zoom: var(--zoom, 1);
+  }
   .cv-secao {
-    padding-top: 1.5rem;
+    padding-top: 1.25rem;
     display: flex;
     flex-direction: column;
-    gap: 0.6rem;
+    gap: 0.5rem;
   }
   .cv-secao h2 {
     font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-size: 0.7rem;
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--color-destaque);
+    color: #5b3fd6;
   }
+
+  /* Imprimir / salvar PDF: só a folha, sem o sistema em volta */
   @media print {
     @page {
       size: A4;
       margin: 14mm;
     }
-    :global(header[data-cabecalho]),
-    :global(footer),
-    :global(body > a) {
+    :global(html),
+    :global(body) {
+      height: auto !important;
+      overflow: visible !important;
+      background: white !important;
+    }
+    :global([data-sem-impressao]),
+    :global(.barra),
+    :global(#inicio) {
       display: none !important;
     }
-    :global(body) {
+    :global(.janela),
+    :global(.janela .corpo),
+    .visor {
+      position: static !important;
+      display: block !important;
+      width: auto !important;
+      height: auto !important;
+      max-height: none !important;
+      overflow: visible !important;
+      border: 0 !important;
+      box-shadow: none !important;
       background: white !important;
+      padding: 0 !important;
+    }
+    .cv {
+      zoom: 1;
+      max-width: none;
+      padding: 0 !important;
+      box-shadow: none !important;
     }
     .cv-secao {
       break-inside: avoid;
@@ -182,4 +237,16 @@ const site = (Astro.site?.href ?? '').replace(/^https?:\/\//, '').replace(/\/$/,
 
 <script>
   document.querySelector('[data-imprimir]')?.addEventListener('click', () => window.print());
+
+  // Zoom da folha (como num leitor de PDF)
+  const folha = document.querySelector<HTMLElement>('[data-folha]');
+  const valor = document.querySelector('[data-zoom-valor]');
+  let zoom = 1;
+  document.querySelectorAll<HTMLButtonElement>('[data-zoom]').forEach((b) =>
+    b.addEventListener('click', () => {
+      zoom = Math.min(1.6, Math.max(0.6, Math.round((zoom + Number(b.dataset.zoom) * 0.1) * 10) / 10));
+      folha?.style.setProperty('--zoom', String(zoom));
+      if (valor) valor.textContent = `${Math.round(zoom * 100)}%`;
+    }),
+  );
 </script>
