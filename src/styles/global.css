@@ -29,6 +29,13 @@
   --font-display: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  /* Fontes "de sistema", as que vêm instaladas no computador de quem visita:
+     terminal = Cascadia (Windows Terminal) / Menlo e SF Mono (Terminal do Mac);
+     bloco de notas = Consolas (Bloco de Notas do Windows);
+     sistema = Segoe UI (Windows) / San Francisco (Mac), nos títulos das janelas. */
+  --font-terminal: "Cascadia Mono", "Cascadia Code", Consolas, Menlo, "SF Mono", "DejaVu Sans Mono", ui-monospace, monospace;
+  --font-notas: Consolas, "Lucida Console", Menlo, "DejaVu Sans Mono", ui-monospace, monospace;
+  --font-sistema: "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
 }
 
 @layer base {

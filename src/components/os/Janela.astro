@@ -103,6 +103,16 @@ const estilo = [
   .janela[data-tema='terminal'] {
     background: var(--color-terminal);
   }
+  /* Terminal com a fonte de terminal; o bloco de notas (sobre.txt) com a do Bloco de Notas.
+     Trocar a variável faz as classes font-mono de dentro seguirem junto. */
+  .janela[data-tema='terminal'] .corpo {
+    --font-mono: var(--font-terminal);
+    font-family: var(--font-terminal);
+  }
+  .janela[data-tema='clara'] .corpo {
+    --font-mono: var(--font-notas);
+    font-family: var(--font-notas);
+  }
 
   .barra {
     display: flex;
@@ -128,8 +138,8 @@ const estilo = [
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-family: var(--font-mono);
-    font-size: 12px;
+    font-family: var(--font-sistema);
+    font-size: 13px;
     font-weight: 500;
     color: var(--color-suave);
   }
