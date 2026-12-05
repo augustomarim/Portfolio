@@ -4,8 +4,8 @@
     "cargo": "Estágio · Desenvolvimento de Aplicações em Realidade Virtual",
     "empresa": "UVV — Universidade Vila Velha",
     "inicio": "2026",
-    "descricao": "Desenvolvimento de aplicações e experiências imersivas em realidade virtual.",
-    "tecnologias": ["Unity", "C#", "Realidade Virtual"],
+    "descricao": "Desenvolvimento de aplicações interativas em realidade virtual com Unity e C#, voltadas a treinamentos e simulações, com foco em usabilidade e desempenho. Trabalho em equipe multidisciplinar, usando XR Toolkit e Blender para modelagem e integração de assets 3D.",
+    "tecnologias": ["Unity", "C#", "XR Toolkit", "Blender"],
     "ordem": 1
   },
   {
@@ -16,5 +16,15 @@
     "descricao": "Startup dedicada às soluções digitais da Lippaus. Atuo como dev full stack e mobile no desenvolvimento das aplicações da empresa.",
     "tecnologias": ["TypeScript", "JavaScript", "React Native"],
     "ordem": 2
+  },
+  {
+    "id": "aquarela-jovem-aprendiz",
+    "cargo": "Jovem Aprendiz Administrativo",
+    "empresa": "Centro Educacional Aquarela",
+    "inicio": "02/2020",
+    "fim": "02/2021",
+    "descricao": "Apoio nas rotinas administrativas: organização de documentos, auxílio em atividades escolares e suporte de informática. Elaboração de materiais gráficos e atendimento interno para suporte à equipe.",
+    "tecnologias": [],
+    "ordem": 3
   }
 ]

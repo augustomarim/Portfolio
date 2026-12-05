@@ -3,12 +3,17 @@ import Layout from '../layouts/Layout.astro';
 import Janela from '../components/os/Janela.astro';
 import Icone from '../components/Icone.astro';
 import perfil from '../data/perfil.json';
-import { experiencias, formacoes, cursosPublicados, projetosDestaque, existeNoPublic, periodo } from '../lib/dados';
+import { experiencias, formacoes, cursosPublicados, projetosPublicados, existeNoPublic, periodo } from '../lib/dados';
 
 const exps = await experiencias();
 const forms = await formacoes();
 const cursos = await cursosPublicados();
-const projetos = await projetosDestaque();
+const projetosSite = await projetosPublicados();
+// Projetos do site + os que aparecem só no currículo (perfil.json → projetosCurriculo)
+const projetos = [
+  ...projetosSite.map((p) => ({ titulo: p.data.titulo, descricao: p.data.resumo, tecnologias: p.data.tecnologias, repo: p.data.repo })),
+  ...perfil.projetosCurriculo.map((p) => ({ titulo: p.titulo, descricao: p.descricao, tecnologias: p.tecnologias, repo: p.repo, contexto: p.contexto })),
+];
 const temPdf = existeNoPublic(perfil.cv.pdf);
 const site = (Astro.site?.href ?? '').replace(/^https?:\/\//, '').replace(/\/$/, '');
 ---
@@ -106,9 +111,14 @@ const site = (Astro.site?.href ?? '').replace(/^https?:\/\//, '').replace(/\/$/,
                 <ul class="flex flex-col gap-2.5">
                   {projetos.map((p) => (
                     <li>
-                      <h3 class="text-[14px] font-semibold">{p.data.titulo}</h3>
-                      <p class="text-[13.5px] leading-[1.6] text-[#33303b]">{p.data.resumo}</p>
-                      <p class="font-mono text-[11px] text-[#6a6475]">{p.data.tecnologias.join(' · ')}</p>
+                      <div class="flex flex-wrap items-baseline justify-between gap-x-4">
+                        <h3 class="text-[14px] font-semibold">{p.titulo}</h3>
+                        {p.repo && (
+                          <a href={p.repo} class="font-mono text-[11px] text-[#5b3fd6]">{p.repo.replace('https://', '')}</a>
+                        )}
+                      </div>
+                      <p class="text-[13.5px] leading-[1.6] text-[#33303b]">{p.descricao}</p>
+                      <p class="font-mono text-[11px] text-[#6a6475]">{p.tecnologias.join(' · ')}</p>
                     </li>
                   ))}
                 </ul>
@@ -127,6 +137,10 @@ const site = (Astro.site?.href ?? '').replace(/^https?:\/\//, '').replace(/\/$/,
                   </div>
                 ))
               }
+              <div class="flex flex-col sm:flex-row sm:gap-3">
+                <dt class="shrink-0 font-semibold sm:w-[150px]">Soft skills</dt>
+                <dd class="text-[#33303b]">{perfil.softSkills.join(', ')}</dd>
+              </div>
             </dl>
           </section>
 
@@ -198,6 +212,9 @@ const site = (Astro.site?.href ?? '').replace(/^https?:\/\//, '').replace(/\/$/,
       size: A4;
       margin: 14mm;
     }
+    :global(:root) {
+      color-scheme: light;
+    }
     :global(html),
     :global(body) {
       height: auto !important;
@@ -224,7 +241,7 @@ const site = (Astro.site?.href ?? '').replace(/^https?:\/\//, '').replace(/\/$/,
       padding: 0 !important;
     }
     .cv {
-      zoom: 1;
+      zoom: 0.86;
       max-width: none;
       padding: 0 !important;
       box-shadow: none !important;

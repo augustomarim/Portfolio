@@ -83,25 +83,23 @@ const ano = d.data.getUTCFullYear();
             )
           }
 
-          <a
-            href={d.demo}
-            {...(d.demo ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-            class="relative mt-4 block aspect-[1200/630] overflow-hidden rounded-2xl border border-white/8 bg-white/5"
-            style={d.imagemFundo ? `background: ${d.imagemFundo}` : undefined}
-            aria-label={d.demo ? `Abrir o site do ${d.titulo}` : undefined}
-          >
-            {
-              temCapa ? (
-                <img
-                  src={capa}
-                  alt={d.capa ? `Capa do projeto ${d.titulo}` : (d.imagemAlt ?? `Captura de tela do projeto ${d.titulo}`)}
-                  class:list={['absolute inset-0 size-full', !d.capa && d.imagemAjuste === 'contain' ? 'object-contain p-[12%]' : 'object-cover']}
-                />
-              ) : (
-                <span class="absolute inset-0 flex items-center justify-center font-mono text-[12px] text-suave">imagem do projeto</span>
-              )
-            }
-          </a>
+          {temCapa && (
+            <a
+              href={d.demo}
+              {...(d.demo ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+              class="relative mt-4 block aspect-[1200/630] overflow-hidden rounded-2xl border border-white/8 bg-white/5"
+              style={d.imagemFundo ? `background: ${d.imagemFundo}` : undefined}
+              aria-label={d.demo ? `Abrir o site do ${d.titulo}` : undefined}
+            >
+              {
+                  <img
+                    src={capa}
+                    alt={d.capa ? `Capa do projeto ${d.titulo}` : (d.imagemAlt ?? `Captura de tela do projeto ${d.titulo}`)}
+                    class:list={['absolute inset-0 size-full', !d.capa && d.imagemAjuste === 'contain' ? 'object-contain p-[12%]' : 'object-cover']}
+                  />
+              }
+            </a>
+          )}
 
           <div class="prosa">
             <Content />

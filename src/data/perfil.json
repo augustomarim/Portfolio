@@ -59,7 +59,9 @@
         "Express",
         "Spring Boot",
         "REST APIs",
-        "Prisma"
+        "Prisma",
+        ".NET",
+        "Entity Framework Core"
       ]
     },
     {
@@ -69,17 +71,26 @@
       ]
     },
     {
+      "grupo": "Desktop",
+      "itens": [
+        "WPF"
+      ]
+    },
+    {
       "grupo": "Dados",
       "itens": [
         "PostgreSQL",
         "MySQL",
-        "MongoDB"
+        "MongoDB",
+        "SQLite"
       ]
     },
     {
-      "grupo": "Games",
+      "grupo": "Games & XR",
       "itens": [
-        "Unity"
+        "Unity",
+        "XR Toolkit",
+        "Blender"
       ]
     },
     {
@@ -90,7 +101,9 @@
         "Docker",
         "Linux",
         "Vercel",
-        "Figma"
+        "Figma",
+        "Power BI",
+        "Excel"
       ]
     }
   ],
@@ -110,6 +123,46 @@
       "idioma": "Mandarim",
       "nivel": "Aprendendo",
       "tom": "destaque"
+    }
+  ],
+  "softSkills": [
+    "Resolução de problemas",
+    "Trabalho em equipe",
+    "Comunicação",
+    "Proatividade"
+  ],
+  "projetosCurriculo": [
+    {
+      "titulo": "Sistema de Gerenciamento de Membros",
+      "contexto": "Desafio técnico",
+      "tecnologias": [
+        "Java",
+        "Spring Boot",
+        "React",
+        "TypeScript",
+        "Vite",
+        "H2"
+      ],
+      "repo": "https://github.com/augustomarim/gestao-membros",
+      "descricao": "API REST com Spring Boot, H2, DTOs, validação de CPF, GlobalExceptionHandler e CORS para o frontend em React/TypeScript com Vite."
+    },
+    {
+      "titulo": "Sistema de Livraria",
+      "contexto": "Projeto acadêmico",
+      "tecnologias": [
+        "Java"
+      ],
+      "repo": "https://github.com/augustomarim/Sistema-de-Livraria",
+      "descricao": "Gerenciamento de livros, clientes e empréstimos no console, com POO, organização em camadas, ArrayList e LocalDate."
+    },
+    {
+      "titulo": "Jogo RPG por Turnos",
+      "contexto": "Projeto em grupo",
+      "tecnologias": [
+        "Java"
+      ],
+      "repo": "https://github.com/geilson-rdus/mirari",
+      "descricao": "Combate por turnos no console, com habilidades, efeitos de status e atributos de personagem. Aplicação de POO e organização modular."
     }
   ]
 }

@@ -182,9 +182,13 @@ const usuarioGithub = perfil.links.github.replace('https://', '');
   <!-- Contato (fechada) -->
   <Janela id="contato" titulo="Contato" x={560} y={200} w={440} aberta={false}>
     <div class="flex flex-col gap-4 p-5">
-      <p class="text-[14px] leading-[1.6] text-corpo">
-        <span class="text-limao">●</span> {perfil.status}. O jeito mais rápido de falar comigo é por e-mail ou LinkedIn.
-      </p>
+      <div class="flex flex-col items-start gap-2.5">
+        <span class="inline-flex items-center gap-1.5 rounded-full border border-limao/30 bg-limao/10 px-2.5 py-1 font-mono text-[12px] text-limao">
+          <span class="size-1.5 rounded-full bg-limao" aria-hidden="true"></span>
+          {perfil.status}
+        </span>
+        <p class="text-pretty text-[14px] leading-[1.6] text-corpo">O jeito mais rápido de falar comigo é por e-mail ou pelo LinkedIn.</p>
+      </div>
       <ul class="flex flex-col gap-2">
         <li>
           <a href={`mailto:${perfil.email}`} class="flex items-center gap-3 rounded-lg border border-white/8 bg-white/4 px-3.5 py-3 hover:bg-white/8">

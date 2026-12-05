@@ -2,7 +2,7 @@ import {
   siTypescript, siJavascript, siPython, siOpenjdk, siC, siReact, siNextdotjs, siAstro,
   siHtml5, siCss, siTailwindcss, siNodedotjs, siExpress, siSpringboot, siOpenapiinitiative, siPrisma,
   siPostgresql, siMysql, siMongodb, siUnity, siGit, siGithub, siDocker, siLinux, siVercel, siFigma,
-  siFastify, siVite, siVitest,
+  siFastify, siVite, siVitest, siDotnet, siBlender, siSqlite,
 } from 'simple-icons';
 
 /**
@@ -53,4 +53,13 @@ export const tecnologias: Record<string, { path: string | null; cor: string | nu
   Figma: t(siFigma, '#F24E1E'),
   Vite: t(siVite, '#646CFF'),
   Vitest: t(siVitest, '#6E9F18'),
+  '.NET': t(siDotnet, '#7B5CE0'),
+  WPF: t(null, '#7B5CE0'),
+  'Entity Framework Core': t(null, '#9B7BEA'),
+  SQLite: t(siSqlite, '#3A86C8'),
+  Blender: t(siBlender, '#E87D0D'),
+  'XR Toolkit': t(null, '#C7C2D6'),
+  'Realidade Virtual': t(null, '#C7C2D6'),
+  'Power BI': t(null, '#F2C811'),
+  Excel: t(null, '#21A366'),
 };

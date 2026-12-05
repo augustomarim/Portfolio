@@ -56,6 +56,11 @@
     "certificado": "https://app.rocketseat.com.br/certificates/c0a6502f-4f6a-4f14-8ad6-a6bed9c42bcd"
   },
   {
+    "id": "oracle-database-foundations",
+    "nome": "Database Foundations",
+    "instituicao": "Oracle"
+  },
+  {
     "id": "efset-ingles-c2",
     "nome": "EF SET English Certificate — 71/100 (C2 Proficient)",
     "instituicao": "EF SET",
