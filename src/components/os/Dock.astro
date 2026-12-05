@@ -36,7 +36,7 @@ import { appsDock, hrefApp } from '../../lib/apps';
   <span class="mx-1 h-8 w-px bg-white/12" aria-hidden="true"></span>
 
   <button type="button" data-bloco class="item" aria-label="Bloco ?">
-    <img src="/images/kirby/bloco.png" alt="" width="42" height="42" class="pixelado bloco size-[42px]" draggable="false" />
+    <img src="/images/kirby/bloco.png" alt="" width="42" height="42" class="pixelado bloco size-[42px] max-w-none shrink-0" draggable="false" />
     <span class="dica">?</span>
   </button>
 
@@ -54,6 +54,7 @@ import { appsDock, hrefApp } from '../../lib/apps';
 
 <style>
   .item {
+    flex-shrink: 0;
     position: relative;
     display: flex;
     flex-direction: column;
