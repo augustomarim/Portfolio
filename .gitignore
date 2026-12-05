@@ -25,3 +25,6 @@ pnpm-debug.log*
 
 # configuração local do Claude Code (preview)
 .claude/
+
+# Foto original solta na raiz (a do site fica em public/images)
+/foto.jpg
