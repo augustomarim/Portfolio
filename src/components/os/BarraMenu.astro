@@ -3,7 +3,7 @@
 import perfil from '../../data/perfil.json';
 import { apps, hrefApp } from '../../lib/apps';
 
-const janelas = ['projetos', 'terminal', 'sobre', 'experiencia', 'formacao', 'certificados', 'contato'].map((id) => apps[id]);
+const janelas = ['projetos', 'terminal', 'stack', 'sobre', 'experiencia', 'formacao', 'certificados', 'contato'].map((id) => apps[id]);
 const cidade = perfil.local.split('—')[0].trim();
 ---
 
@@ -68,6 +68,7 @@ const cidade = perfil.local.split('—')[0].trim();
           Bloco ?: Super Mario Bros. (Nintendo) ↗
         </a>
         <a href="https://lucide.dev" target="_blank" rel="noopener noreferrer">Ícones: Lucide ↗</a>
+        <a href="https://kenney.nl/assets/cursor-pixel-pack" target="_blank" rel="noopener noreferrer">Cursores: Kenney (CC0) ↗</a>
       </div>
     </details>
   </nav>
@@ -91,7 +92,6 @@ const cidade = perfil.local.split('—')[0].trim();
   }
   .menu summary {
     list-style: none;
-    cursor: default;
     border-radius: 6px;
     padding: 4px 9px;
     color: #d9d4e6;
@@ -121,7 +121,6 @@ const cidade = perfil.local.split('—')[0].trim();
     padding: 6px 10px;
     text-align: left;
     color: #e6e1f0;
-    cursor: pointer;
   }
   .lista :is(a, button):hover {
     background: var(--color-roxo);

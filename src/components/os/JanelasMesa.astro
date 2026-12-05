@@ -1,0 +1,286 @@
+---
+/**
+ * Janelas da área de trabalho do augustOS. Ficam em TODAS as páginas (via Layout),
+ * para que abrir um arquivo (currículo, projeto) abra uma janela por cima, sem fechar as outras.
+ */
+import Janela from './Janela.astro';
+import Carrossel from './Carrossel.astro';
+import GradeGithub from './GradeGithub.astro';
+import Tag from '../Tag.astro';
+import Icone from '../Icone.astro';
+import Botao from '../Botao.astro';
+import perfil from '../../data/perfil.json';
+import { projetosDestaque, experiencias, formacoes, cursosPublicados, existeNoPublic, periodo } from '../../lib/dados';
+import { buscarContribuicoes } from '../../lib/github';
+
+const projetos = await projetosDestaque();
+const exps = await experiencias();
+const forms = await formacoes();
+const cursos = await cursosPublicados();
+const contrib = await buscarContribuicoes(perfil.githubUsuario);
+const temFoto = existeNoPublic(perfil.foto);
+
+const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const quando = (ano?: number, mes?: number) => [mes ? MESES[mes - 1] : '', ano ?? ''].join(' ').trim();
+const ultimoCurso = cursos[0];
+const usuarioGithub = perfil.links.github.replace('https://', '');
+---
+
+<!-- Projetos.app -->
+<Janela id="projetos" titulo="Projetos.app — destaques" x={140} y={64} w={760} h={430}>
+  <Carrossel projetos={projetos} />
+</Janela>
+
+<!-- Terminal -->
+<Janela id="terminal" titulo="augusto@augustOS: ~ — github" x={924} y={64} w={480} h={210} tema="terminal">
+  <div class="flex flex-col gap-3 p-4 font-mono text-[12.5px] leading-[1.6] text-corpo">
+    <div>
+      <p><span class="text-limao">$</span> whoami</p>
+      <p class="text-texto">{perfil.nome.toLowerCase().replaceAll(' ', '-')} · {perfil.titulo.toLowerCase()}</p>
+    </div>
+    <div>
+      <p><span class="text-limao">$</span> gh contributions --live</p>
+      <div class="mt-2">
+        <GradeGithub semanas={30} celula={10} />
+      </div>
+      <p class="mt-2 text-suave">
+        <span data-gh-total class="font-semibold text-texto">{contrib?.total ?? '—'}</span> contribuições no último ano ·
+        <a href={perfil.links.github} target="_blank" rel="noopener noreferrer" class="text-roxo-claro hover:underline">{usuarioGithub}</a>
+      </p>
+    </div>
+    <p><span class="text-limao">$</span> <span class="inline-block h-3.5 w-[7px] translate-y-0.5 animate-pulse bg-limao"></span></p>
+  </div>
+</Janela>
+
+<!-- Stack: as ferramentas, num terminal próprio -->
+<Janela id="stack" titulo="stack — ls ~/ferramentas" x={600} y={516} w={460} h={300} tema="terminal">
+  <div class="flex flex-col gap-3.5 p-4">
+    <p class="font-mono text-[12.5px] text-corpo"><span class="text-limao">$</span> ls ~/stack --por-area</p>
+    <dl class="flex flex-col gap-3">
+      {
+        perfil.stack.map((g) => (
+          <div class="flex flex-col gap-1.5">
+            <dt class="font-mono text-[12px] text-roxo-claro">{g.grupo.toLowerCase()}/</dt>
+            <dd class="flex flex-wrap gap-1.5">
+              {g.itens.map((i) => (
+                <Tag>{i}</Tag>
+              ))}
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</Janela>
+
+<!-- sobre.txt -->
+<Janela id="sobre" titulo="sobre.txt" x={1080} y={296} w={330} h={420} tema="clara">
+  <div class="flex flex-col gap-3 p-5 text-[14px] leading-[1.7] text-[#2b2633]">
+    {
+      temFoto && (
+        <img
+          src={perfil.foto}
+          alt={`Foto de ${perfil.nome}`}
+          class="mb-1 size-20 rounded-xl object-cover"
+          width="160"
+          height="160"
+        />
+      )
+    }
+    <p class="font-mono text-[12px] text-[#8a8392]">{perfil.sobreTitulo.toLowerCase()} — {perfil.local}</p>
+    {perfil.sobre.map((p) => <p>{p}</p>)}
+  </div>
+</Janela>
+
+<!-- Experiência -->
+<Janela id="experiencia" titulo="Experiência" x={140} y={516} w={440} h={330}>
+  <ul class="flex flex-col divide-y divide-white/6">
+    {
+      exps.map((e) => (
+        <li class="flex flex-col gap-1.5 px-5 py-4">
+          <div class="flex items-start justify-between gap-3">
+            <h3 class="text-[14px] font-semibold leading-snug">{e.data.cargo}</h3>
+            <span class="shrink-0 font-mono text-[11.5px] text-suave">{periodo(e.data.inicio, e.data.fim)}</span>
+          </div>
+          <p class="text-[13px] text-app-experiencia">{e.data.empresa}</p>
+          <p class="text-[13px] leading-[1.6] text-corpo">{e.data.descricao}</p>
+          {e.data.tecnologias.length > 0 && (
+            <ul class="mt-1 flex flex-wrap gap-1.5">
+              {e.data.tecnologias.map((t) => (
+                <li>
+                  <Tag>{t}</Tag>
+                </li>
+              ))}
+            </ul>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+</Janela>
+
+<!-- Formação (fechada) -->
+<Janela id="formacao" titulo="Formação" x={420} y={130} w={520} aberta={false}>
+  <ul class="flex flex-col divide-y divide-white/6">
+    {
+      forms.map((f) => (
+        <li class="flex flex-col gap-1 px-5 py-4">
+          <p class="font-mono text-[11.5px] uppercase tracking-[0.06em] text-app-formacao">{f.data.tipo}</p>
+          <div class="flex items-start justify-between gap-3">
+            <h3 class="text-[15px] font-semibold leading-snug">{f.data.curso}</h3>
+            <span class="shrink-0 font-mono text-[11.5px] text-suave">{periodo(f.data.inicio, f.data.fim, f.data.previsao)}</span>
+          </div>
+          <p class="text-[13px] text-corpo">{f.data.instituicao}</p>
+        </li>
+      ))
+    }
+  </ul>
+  <div class="border-t border-white/6 px-5 py-4">
+    <h3 class="font-mono text-[11.5px] uppercase tracking-[0.06em] text-suave">Idiomas</h3>
+    <ul class="mt-2 flex flex-col gap-2">
+      {
+        perfil.idiomas.map((i) => (
+          <li class="flex items-center justify-between gap-3 text-[14px]">
+            <span class="font-medium">{i.idioma}</span>
+            {i.certificado ? (
+              <a href={i.certificado} target="_blank" rel="noopener noreferrer" class="font-mono text-[12px] text-limao hover:underline">
+                {i.nivel} ↗
+              </a>
+            ) : (
+              <span class="font-mono text-[12px] text-suave">{i.nivel}</span>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</Janela>
+
+<!-- Certificados (fechada) -->
+<Janela id="certificados" titulo={`Certificados — ${cursos.length} itens`} x={480} y={100} w={580} h={520} aberta={false}>
+  <ul class="flex flex-col p-2">
+    {
+      cursos.map((c) => (
+        <li>
+          <a
+            href={c.data.certificado}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="group flex items-center gap-3 rounded-lg px-3 py-2.5 hover:bg-white/6"
+          >
+            <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-limao/12 text-limao">
+              <Icone nome="medalha" tamanho={18} />
+            </span>
+            <span class="flex min-w-0 flex-1 flex-col">
+              <span class="truncate text-[14px] font-medium group-hover:text-limao">{c.data.nome}</span>
+              <span class="text-[12.5px] text-suave">{c.data.instituicao}</span>
+            </span>
+            <span class="shrink-0 font-mono text-[11.5px] text-apagado">{quando(c.data.ano, c.data.mes)}</span>
+            {c.data.certificado && <Icone nome="seta" tamanho={15} class="shrink-0 text-suave group-hover:text-limao" />}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</Janela>
+
+<!-- Contato (fechada) -->
+<Janela id="contato" titulo="Contato" x={560} y={200} w={440} aberta={false}>
+  <div class="flex flex-col gap-4 p-5">
+    <div class="flex flex-col items-start gap-2.5">
+      <span class="inline-flex items-center gap-1.5 rounded-full border border-limao/30 bg-limao/10 px-2.5 py-1 font-mono text-[12px] text-limao">
+        <span class="size-1.5 rounded-full bg-limao" aria-hidden="true"></span>
+        {perfil.status}
+      </span>
+      <p class="text-pretty text-[14px] leading-[1.6] text-corpo">O jeito mais rápido de falar comigo é por e-mail ou pelo LinkedIn.</p>
+    </div>
+    <ul class="flex flex-col gap-2">
+      <li>
+        <a href={`mailto:${perfil.email}`} class="flex items-center gap-3 rounded-lg border border-white/8 bg-white/4 px-3.5 py-3 hover:bg-white/8">
+          <span class="text-app-contato"><Icone nome="email" tamanho={18} /></span>
+          <span class="flex-1 text-[14px]">{perfil.email}</span>
+          <span class="font-mono text-[11px] text-suave">e-mail</span>
+        </a>
+      </li>
+      <li>
+        <a href={perfil.links.linkedin} target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 rounded-lg border border-white/8 bg-white/4 px-3.5 py-3 hover:bg-white/8">
+          <span class="text-[#6fb4ff]"><Icone nome="linkedin" tamanho={18} /></span>
+          <span class="flex-1 text-[14px]">LinkedIn</span>
+          <Icone nome="seta" tamanho={15} class="text-suave" />
+        </a>
+      </li>
+      <li>
+        <a href={perfil.links.github} target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 rounded-lg border border-white/8 bg-white/4 px-3.5 py-3 hover:bg-white/8">
+          <Icone nome="github" tamanho={18} />
+          <span class="flex-1 text-[14px]">{usuarioGithub}</span>
+          <Icone nome="seta" tamanho={15} class="text-suave" />
+        </a>
+      </li>
+    </ul>
+    <div class="flex flex-wrap gap-2">
+      <Botao href={`mailto:${perfil.email}`}><Icone nome="email" tamanho={15} /> Enviar e-mail</Botao>
+      <Botao href="/curriculo" variante="secundario"><Icone nome="documento" tamanho={15} /> Currículo</Botao>
+    </div>
+  </div>
+</Janela>
+
+<!-- Post-it (desktop) -->
+<aside
+  data-sem-impressao
+  aria-label="Estudando agora"
+  class="postit fixed z-[6] hidden w-[170px] rotate-[3deg] p-4 pb-5 font-mono text-[12.5px] leading-[1.6] text-tinta lg:block"
+  style="left: 62.6vw; top: 34.4vh"
+>
+  <p class="mb-1.5 font-semibold">estudando agora:</p>
+  <ul>
+    {perfil.estudando.map((e) => <li>— {e}</li>)}
+  </ul>
+</aside>
+
+<!-- Notificação do último certificado (desktop) -->
+{
+  ultimoCurso && (
+    <aside
+      data-notificacao
+      data-sem-impressao
+      aria-label="Notificação"
+      class="vidro fixed bottom-[104px] right-4 z-[54] hidden w-[300px] items-start gap-3 rounded-[14px] p-3.5 shadow-[0_18px_40px_rgb(0_0_0/0.45)] lg:flex"
+    >
+      <span class="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-limao text-tinta">
+        <Icone nome="medalha" tamanho={18} traco={2.1} />
+      </span>
+      <a href="/#certificados" data-abrir="certificados" class="min-w-0 flex-1">
+        <span class="block font-mono text-[11px] text-suave">Novo certificado · {quando(ultimoCurso.data.ano, ultimoCurso.data.mes)}</span>
+        <span class="block truncate text-[13.5px] font-semibold">{ultimoCurso.data.nome}</span>
+      </a>
+      <button type="button" data-fechar-notificacao class="rounded-md p-1 text-suave hover:bg-white/10 hover:text-texto" aria-label="Fechar notificação">
+        <Icone nome="fechar" tamanho={13} traco={2.4} />
+      </button>
+    </aside>
+  )
+}
+
+<style>
+  .postit {
+    background: linear-gradient(180deg, #f8e98a, var(--color-postit));
+    box-shadow:
+      0 14px 28px rgb(0 0 0 / 0.4),
+      inset 0 -10px 18px rgb(0 0 0 / 0.04);
+  }
+</style>
+
+<script>
+  // Notificação: some ao fechar e não volta (até aparecer um certificado novo)
+  const aviso = document.querySelector<HTMLElement>('[data-notificacao]');
+  if (aviso) {
+    const chave = 'augustOS:aviso';
+    const texto = aviso.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+    if (localStorage.getItem(chave) === texto) aviso.remove();
+    const fechar = () => {
+      localStorage.setItem(chave, texto);
+      aviso.remove();
+    };
+    aviso.querySelector('[data-fechar-notificacao]')?.addEventListener('click', fechar);
+    aviso.querySelector('[data-abrir]')?.addEventListener('click', fechar);
+  }
+</script>

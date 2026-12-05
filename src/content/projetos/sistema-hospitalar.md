@@ -2,8 +2,11 @@
 titulo: "Sistema Hospitalar"
 resumo: "Sistema desktop de gestão hospitalar em C# e WPF, com arquitetura MVC, princípios SOLID e banco SQLite via Entity Framework Core."
 tecnologias: ["C#", ".NET", "WPF", "Entity Framework Core", "SQLite", "SQL"]
+imagem: "/images/projetos/sistema-hospitalar.png"
+imagemAlt: "Trecho do código do Sistema Hospitalar: a validação de CPF em C#"
+capa: "/images/projetos/sistema-hospitalar-capa.png"
 repo: "https://github.com/augustomarim/sistema-hospital"
-destaque: false
+destaque: true
 ordem: 3
 data: 2026-05-18
 ---

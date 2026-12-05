@@ -8,6 +8,7 @@ import BarraMenu from '../components/os/BarraMenu.astro';
 import Mesa from '../components/os/Mesa.astro';
 import Dock from '../components/os/Dock.astro';
 import Kirby from '../components/os/Kirby.astro';
+import JanelasMesa from '../components/os/JanelasMesa.astro';
 
 interface Props {
   titulo?: string;
@@ -41,10 +42,11 @@ const og = new URL(imagem ?? '/og.png', Astro.site);
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#0b0a16" />
   </head>
-  <body class="papel-de-parede min-h-dvh font-sans text-texto antialiased lg:h-dvh lg:overflow-hidden">
+  <body data-titulo-inicio={`${perfil.nome} — ${perfil.titulo}`} class="papel-de-parede min-h-dvh font-sans text-texto antialiased lg:h-dvh lg:overflow-hidden">
     <BarraMenu />
     <Mesa />
     <main id="conteudo">
+      <JanelasMesa />
       <slot />
     </main>
     <Dock />

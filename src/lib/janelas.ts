@@ -8,7 +8,8 @@
  * - "Janelas › Organizar" volta tudo ao layout original.
  * Celular: as janelas abrem em tela cheia pelo #id da URL (CSS :target), sem script.
  */
-const CHAVE = 'augustOS:janelas';
+// v2: layout novo com a janela Stack (quem tinha o layout antigo salvo começa do novo)
+const CHAVE = 'augustOS:janelas:v2';
 const DESKTOP = '(min-width: 1024px)';
 const TOPO = 34; // altura da barra de menu
 
@@ -112,9 +113,23 @@ export function iniciarJanelas() {
     salvar();
   };
 
+  /**
+   * Janela de página (currículo, projetos, case): no desktop ela só fecha, e o endereço
+   * volta para "/" — o resto da área de trabalho continua como estava, como num sistema.
+   * No celular não há área de trabalho, então volta para a tela inicial.
+   */
+  const fecharPagina = (j: HTMLElement) => {
+    if (!desktop.matches) return void (location.href = '/');
+    j.dataset.aberta = 'false';
+    history.replaceState(null, '', '/');
+    document.title = document.body.dataset.tituloInicio ?? document.title;
+    empilhar();
+    atualizarDock();
+  };
+
   const acoes: Record<string, (j: HTMLElement) => void> = {
     fechar(j) {
-      if (j.dataset.pagina) return void (location.href = '/');
+      if (j.dataset.pagina) return fecharPagina(j);
       j.dataset.aberta = 'false';
       j.dataset.max = 'false';
       empilhar();
@@ -122,7 +137,7 @@ export function iniciarJanelas() {
       salvar();
     },
     minimizar(j) {
-      if (j.dataset.pagina) return void (location.href = '/');
+      if (j.dataset.pagina) return fecharPagina(j);
       j.dataset.min = 'true';
       empilhar();
       atualizarDock();
@@ -149,6 +164,8 @@ export function iniciarJanelas() {
     }
     pilha.sort((a, b) => ordem.indexOf(a.dataset.janela!) - ordem.indexOf(b.dataset.janela!));
   }
+  // A janela da página aberta (currículo, case…) sempre começa na frente
+  pilha = pilha.filter(deCasa).concat(pilha.filter((j) => !deCasa(j)));
   empilhar();
   atualizarDock();
 

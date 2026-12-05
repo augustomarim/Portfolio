@@ -1,8 +1,9 @@
 ---
 /**
  * Easter egg: cada clique no bloco ? do dock solta um Kirby (Kirby Mass Attack).
- * Ele rola pela tela, para e dorme sozinho. Dá para pegar com o mouse, arrastar
- * e arremessar: ele cai se debatendo e aterrissa. Só no desktop.
+ * Ele rola pela tela, olha em volta, pula, comemora e dorme sozinho. Dá para pegar
+ * com o mouse, arrastar e arremessar: ele cai se debatendo e, se a queda for forte,
+ * se esborracha no chão e fica tonto. Só no desktop.
  * Sprites: The Spriters Resource (asset 40750), recortados em tiras em /public/images/kirby.
  */
 ---
@@ -27,7 +28,7 @@
     image-rendering: pixelated;
     animation: kirby-quadros var(--dur) steps(var(--n)) infinite;
     pointer-events: auto;
-    cursor: grab;
+    cursor: var(--cursor-pegar, grab);
     touch-action: none;
   }
   .kirby[data-lado='esquerda'] .kirby-sprite {
@@ -39,7 +40,7 @@
   }
   html[data-segurando-kirby],
   html[data-segurando-kirby] * {
-    cursor: grabbing !important;
+    cursor: var(--cursor-segurando, grabbing) !important;
     user-select: none;
   }
   .kirby-zz {
@@ -73,7 +74,7 @@
 </style>
 
 <script>
-  type Modo = 'parado' | 'andando' | 'dormindo' | 'caindo' | 'pouso';
+  type Modo = 'parado' | 'andando' | 'dormindo' | 'caindo' | 'pouso' | 'olhando' | 'pulo' | 'comemora' | 'crash' | 'tonto';
 
   // Tiras de quadros (já recortadas rente ao chão): largura e altura do quadro, quantidade e duração do ciclo
   const SPRITES: Record<Modo, { fw: number; fh: number; n: number; dur: number }> = {
@@ -82,10 +83,16 @@
     dormindo: { fw: 34, fh: 19, n: 10, dur: 1600 },
     caindo: { fw: 36, fh: 31, n: 8, dur: 480 },
     pouso: { fw: 36, fh: 18, n: 6, dur: 520 },
+    olhando: { fw: 34, fh: 23, n: 28, dur: 3200 },
+    pulo: { fw: 36, fh: 25, n: 8, dur: 560 },
+    comemora: { fw: 38, fh: 31, n: 10, dur: 1100 },
+    crash: { fw: 37, fh: 31, n: 7, dur: 900 },
+    tonto: { fw: 48, fh: 37, n: 20, dur: 1800 },
   };
   const VELOCIDADE = 70; // px/s rolando
   const GRAVIDADE = 2200; // px/s²
   const MAXIMO = 12;
+  const QUEDA_FORTE = -1250; // px/s: acima disso ele se esborracha
 
   interface Kirby {
     el: HTMLElement;
@@ -110,8 +117,10 @@
   const largura = (k: Kirby) => SPRITES[k.modo].fw * 2;
 
   function definirModo(k: Kirby, modo: Modo, agora = performance.now()) {
-    k.modo = modo;
     const s = SPRITES[modo];
+    // Mantém o Kirby centrado quando a largura do quadro muda (escala 2×)
+    k.x += SPRITES[k.modo].fw - s.fw;
+    k.modo = modo;
     const st = k.sprite.style;
     st.setProperty('--fw', String(s.fw));
     st.setProperty('--fh', String(s.fh));
@@ -134,27 +143,44 @@
       parado: sorteio(1500, 4000),
       dormindo: sorteio(6000, 12000),
       caindo: Infinity,
+      pulo: Infinity,
       pouso: s.dur - 20, // toca uma vez e levanta
+      crash: s.dur - 20,
+      comemora: s.dur * 2 - 20, // duas voltinhas
+      olhando: s.dur - 20,
+      tonto: sorteio(2600, 3800),
     }[modo];
     k.ate = agora + duracao;
   }
 
   function proximoModo(k: Kirby): Modo {
-    if (k.modo === 'pouso') return 'parado';
-    if (k.modo === 'andando') return Math.random() < 0.75 ? 'parado' : 'dormindo';
-    if (k.modo === 'dormindo') return 'parado';
-    // parado: quase sempre volta a rolar; às vezes cochila
-    if (Math.random() < 0.25) return 'dormindo';
-    if (Math.random() < 0.5) k.dir = k.dir === 1 ? -1 : 1;
-    return 'andando';
+    const sorte = Math.random();
+    switch (k.modo) {
+      case 'crash':
+        return 'tonto';
+      case 'tonto':
+        return 'olhando';
+      case 'andando':
+        return sorte < 0.6 ? 'parado' : sorte < 0.8 ? 'olhando' : 'dormindo';
+      case 'parado':
+        // Na maioria das vezes volta a rolar; às vezes olha em volta, pula, comemora ou cochila
+        if (sorte < 0.15) return 'dormindo';
+        if (sorte < 0.32) return 'olhando';
+        if (sorte < 0.42) return 'comemora';
+        if (sorte < 0.52) return 'pulo';
+        if (Math.random() < 0.5) k.dir = k.dir === 1 ? -1 : 1;
+        return 'andando';
+      default:
+        return 'parado';
+    }
   }
 
   /** Joga o Kirby para o alto (ele cai se debatendo até o chão). */
-  function arremessar(k: Kirby, vx: number, vy: number) {
+  function arremessar(k: Kirby, vx: number, vy: number, modo: Modo = 'caindo') {
     k.vx = vx;
     k.vy = vy;
     k.noAr = true;
-    if (k.modo !== 'caindo') definirModo(k, 'caindo');
+    if (k.modo !== modo) definirModo(k, modo);
     iniciarLaco();
   }
 
@@ -207,9 +233,9 @@
         k.sprite.removeEventListener('pointerup', soltar);
         k.sprite.removeEventListener('pointercancel', soltar);
         if (!arrastou) {
-          // Clique simples: acorda se estiver dormindo; senão dá um pulinho
-          if (k.modo === 'dormindo') definirModo(k, 'parado');
-          else if (!k.noAr) arremessar(k, 0, 560);
+          // Clique simples: acorda se estiver dormindo; senão dá uma cambalhota
+          if (k.modo === 'dormindo') definirModo(k, 'olhando');
+          else if (!k.noAr) arremessar(k, 0, 620, 'pulo');
           return;
         }
         k.pego = false;
@@ -312,8 +338,13 @@
         if (Math.abs(k.vx) > 20) k.dir = k.vx > 0 ? 1 : -1;
         if (k.y <= 0) {
           k.y = 0;
-          // Caiu forte: quica uma vez
-          if (k.vy < -900) {
+          if (k.vy < QUEDA_FORTE) {
+            // Caiu muito forte: se esborracha e fica tonto
+            k.noAr = false;
+            k.vx = k.vy = 0;
+            definirModo(k, 'crash', agora);
+          } else if (k.vy < -900) {
+            // Caiu forte: quica uma vez
             k.vy = -k.vy * 0.3;
             k.vx *= 0.6;
           } else {
@@ -323,7 +354,11 @@
           }
         }
       } else {
-        if (agora > k.ate) definirModo(k, proximoModo(k), agora);
+        if (agora > k.ate) {
+          const proximo = proximoModo(k);
+          if (proximo === 'pulo') arremessar(k, k.dir * sorteio(40, 140), sorteio(520, 700), 'pulo');
+          else definirModo(k, proximo, agora);
+        }
         if (k.modo === 'andando') {
           k.x += k.dir * VELOCIDADE * dt;
           if (k.x < 4) {
