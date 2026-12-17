@@ -7,7 +7,7 @@ imagem: "/images/projetos/roll-a-ball.jpg"
 imagemAlt: "Esfera de vidro sobre a areia da praia ao entardecer"
 repo: "https://github.com/augustomarim/Roll-a-Ball"
 destaque: true
-ordem: 2
+ordem: 3
 data: 2026-06-01
 ---
 

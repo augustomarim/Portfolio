@@ -226,8 +226,12 @@ const site = (Astro.site?.href ?? '').replace(/^https?:\/\//, '').replace(/\/$/,
     :global(#inicio) {
       display: none !important;
     }
-    :global(.janela),
-    :global(.janela .corpo),
+    /* As janelas da área de trabalho também existem nesta página: só o currículo vai para o papel */
+    :global(.janela:not(#curriculo)) {
+      display: none !important;
+    }
+    :global(#curriculo),
+    :global(#curriculo .corpo),
     .visor {
       position: static !important;
       display: block !important;

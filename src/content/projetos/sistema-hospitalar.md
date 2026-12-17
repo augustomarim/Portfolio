@@ -7,7 +7,7 @@ imagemAlt: "Corredor de hospital à noite, iluminado por luzes azuis (foto: Bran
 capa: "/images/projetos/sistema-hospitalar-capa.jpg"
 repo: "https://github.com/augustomarim/sistema-hospital"
 destaque: true
-ordem: 3
+ordem: 4
 data: 2026-05-18
 ---
 
