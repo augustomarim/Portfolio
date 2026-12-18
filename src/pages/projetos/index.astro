@@ -61,7 +61,7 @@ const lugares = [
                       <img
                         src={p.data.imagem}
                         alt={p.data.imagemAlt ?? ''}
-                        class:list={['absolute inset-0 size-full', p.data.imagemAjuste === 'contain' ? 'object-contain p-[18%]' : 'object-cover']}
+                        class:list={['absolute inset-0 size-full', p.data.imagemAjuste === 'contain' ? 'object-contain p-[18%]' : p.data.imagemAjuste === 'inteira' ? 'object-contain' : 'object-cover']}
                         loading="lazy"
                       />
                     ) : (

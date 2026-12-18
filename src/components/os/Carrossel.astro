@@ -41,7 +41,7 @@ const dois = (n: number) => String(n).padStart(2, '0');
                   alt={p.data.imagemAlt ?? `Captura de tela do projeto ${p.data.titulo}`}
                   class:list={[
                     'absolute inset-0 size-full transition-transform duration-500 group-hover/img:scale-[1.04]',
-                    p.data.imagemAjuste === 'contain' ? 'object-contain p-[16%]' : 'object-cover',
+                    p.data.imagemAjuste === 'contain' ? 'object-contain p-[16%]' : p.data.imagemAjuste === 'inteira' ? 'object-contain' : 'object-cover',
                   ]}
                   loading={i === 0 ? 'eager' : 'lazy'}
                   draggable="false"

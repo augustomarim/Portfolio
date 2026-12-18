@@ -2,8 +2,10 @@
 titulo: "PokéNav"
 resumo: "Pokédex, compêndio, mapas e builder de times de Pokémon, jogo por jogo e em português, com contas de usuário e validação de times."
 tecnologias: ["TypeScript", "React", "Node.js", "Express", "PostgreSQL", "Prisma", "Tailwind", "Vite"]
-imagem: "/images/projetos/pokenav.png"
-imagemAlt: "Pokédex do PokéNav com os dados de Pokémon Emerald: filtros por região e tipo e os cards dos Pokémon"
+imagem: "/images/projetos/pokenav-capa.png"
+imagemAlt: "Imagem de prévia do PokéNav: o nome, a frase \"Pokédex, golpes, mapas e times, jogo por jogo. Em português.\" e o ícone do PokéNav"
+imagemAjuste: "inteira"
+imagemFundo: "#18202c"
 capa: "/images/projetos/pokenav-capa.png"
 repo: "https://github.com/augustomarim/Pokenav"
 demo: "https://pokenav-phi.vercel.app/"

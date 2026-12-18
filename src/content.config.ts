@@ -15,8 +15,8 @@ const projetos = defineCollection({
     /** Caminho dentro de /public, ex.: "/images/projetos/grimorio.png" */
     imagem: z.string().optional(),
     imagemAlt: z.string().optional(),
-    /** "cover" preenche o card (prints de tela); "contain" centraliza (logos) */
-    imagemAjuste: z.enum(['cover', 'contain']).default('cover'),
+    /** "cover" preenche o card (prints de tela); "contain" centraliza com margem (logos); "inteira" mostra a imagem toda, sem cortar nem margem (embeds) */
+    imagemAjuste: z.enum(['cover', 'contain', 'inteira']).default('cover'),
     /** Cor de fundo atrás da imagem, ex.: "#f6f4f0" (útil para logos) */
     imagemFundo: z.string().optional(),
     /** Imagem grande do topo da página do case (ex.: capa 1200x630). Se vazio, usa "imagem" */
